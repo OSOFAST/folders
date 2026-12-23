@@ -153,7 +153,47 @@ tbody tr:nth-child(even) { background: #fafbfc; }
 .filter-actions { display: flex; align-items: flex-end; }
 .filter-reset { min-height: 34px; padding: 6px 10px; font-size: 13px; background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border); }
 .filter-reset:hover { background: var(--header); }
+.mobile-cards { display: none; }
+.bike-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+.card-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.card-title { display: flex; gap: 8px; align-items: baseline; min-width: 0; }
+.card-score { font-weight: 700; color: var(--accent); white-space: nowrap; }
+.card-title h3 { margin: 0; font-size: 16px; }
+.card-title a { color: var(--accent); text-decoration: none; }
+.card-title a:hover { text-decoration: underline; }
+.card-price { white-space: nowrap; font-weight: 600; }
+.card-photos { margin: 10px 0; }
+.card-photos .photos { min-width: 0; }
+.card-photos .photo-box { width: 110px; height: 110px; }
+.bike-card .row-note { max-width: none; }
+.card-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin: 12px 0 0; }
+.card-specs div { min-width: 0; }
+.card-specs dt { font-size: 11px; color: var(--muted); font-weight: 600; }
+.card-specs dd { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .table-wrap { display: none; }
+  .mobile-cards { display: block; padding: 16px; }
+  .filters { margin: 12px 16px 0; }
+  .filter-grid { grid-template-columns: 1fr 1fr; }
+  .page-header { padding: 16px; }
+  .notes { padding: 16px 16px 32px; }
+}
+@media (max-width: 480px) {
+  .filter-grid { grid-template-columns: 1fr; }
+  .page-header button { width: 100%; }
+  .card-top { flex-direction: column; }
+  .card-price { white-space: normal; }
+  .card-specs { grid-template-columns: 1fr; }
+}
 @media print {
+  .mobile-cards { display: none; }
+  .table-wrap { display: block; }
   .filters { display: none; }
   .table-wrap { overflow: visible; padding: 0; }
   table { min-width: 0; font-size: 10px; }
@@ -239,6 +279,7 @@ tbody tr:nth-child(even) { background: #fafbfc; }
       <tbody id="bikeRows"></tbody>
     </table>
   </div>
+  <div id="mobileCards" class="mobile-cards"></div>
   <section class="notes">
     <h2>Legend and data notes</h2>
     <ul>
@@ -1512,6 +1553,34 @@ function rowHtml(bike) {
     '</tr>';
 }
 
+function cardHtml(bike) {
+  const derived = bike.derived[unit];
+  const score = bike.score === null ? '<span class="muted">n/r</span>' : bike.score.toFixed(1) + (bike.provisional ? '<span class="muted">*</span>' : '');
+  const recommendation = bike.recommendation ? '<div class="note-recommendation">' + esc(bike.recommendation) + '</div>' : '';
+  const prosNote = bike.pros ? '<div class="row-note"><strong>Pros:</strong> ' + esc(bike.pros) + '</div>' : '';
+  const consNote = bike.cons ? '<div class="row-note"><strong>Cons:</strong> ' + esc(bike.cons) + '</div>' : '';
+  const name = bike.source ? '<a href="' + esc(bike.source) + '" target="_blank" rel="noopener noreferrer" title="Open source page">' + esc(bike.name) + '</a>' : esc(bike.name);
+  return '<article class="bike-card">' +
+    '<div class="card-top">' +
+      '<div class="card-title"><span class="card-score">Score ' + score + '</span><h3>' + name + '</h3></div>' +
+      '<div class="card-price">' + priceCell(bike) + '</div>' +
+    '</div>' +
+    '<div class="card-photos">' + photoCell(bike) + '</div>' +
+    recommendation + prosNote + consNote +
+    '<dl class="card-specs">' +
+      '<div><dt>Weight</dt><dd>' + esc(derived.weight) + '</dd></div>' +
+      '<div><dt>Folded</dt><dd>' + esc(derived.dims) + '<br>' + esc(derived.volume) + '</dd></div>' +
+      '<div><dt>Wheels</dt><dd>' + esc(bike.wheels) + '</dd></div>' +
+      '<div><dt>Gears</dt><dd>' + esc(bike.gears) + '</dd></div>' +
+      '<div><dt>Brakes</dt><dd>' + esc(bike.brakes) + '</dd></div>' +
+      '<div><dt>Suspension</dt><dd>' + esc(bike.suspension) + '</dd></div>' +
+      '<div><dt>Frame</dt><dd>' + esc(bike.frame) + '</dd></div>' +
+      '<div><dt>Fit</dt><dd>' + esc(bike.fit) + '</dd></div>' +
+      '<div><dt>US Shipping</dt><dd><span class="shipping-' + bike.shipping.cls + '">' + esc(bike.shipping.label) + '</span></dd></div>' +
+    '</dl>' +
+  '</article>';
+}
+
 function getSortValue(bike, key) {
   switch (key) {
     case 'name': return bike.name.toLowerCase();
@@ -1587,6 +1656,7 @@ function render() {
   const filtered = bikes.filter((bike) => matchesFilters(bike, filters));
   const sorted = [...filtered].sort((a, b) => compare(a, b, sortKey, sortDir));
   document.getElementById('bikeRows').innerHTML = sorted.map(rowHtml).join('');
+  document.getElementById('mobileCards').innerHTML = sorted.map(cardHtml).join('');
   document.getElementById('filterCount').textContent = 'Showing ' + sorted.length + ' of ' + bikes.length + ' bikes';
   document.querySelectorAll('th[data-key]').forEach((th) => {
     th.classList.remove('sorted-asc', 'sorted-desc');
@@ -1640,18 +1710,20 @@ document.getElementById('lightbox').addEventListener('click', (event) => {
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') closeLightbox();
 });
-document.getElementById('bikeRows').addEventListener('click', (event) => {
-  const trigger = event.target.closest('.lightbox-trigger');
-  if (trigger) {
-    openLightbox(trigger.dataset.src, trigger.dataset.label);
-    return;
-  }
-});
-document.getElementById('bikeRows').addEventListener('keydown', (event) => {
-  if ((event.key === 'Enter' || event.key === ' ') && event.target.classList.contains('lightbox-trigger')) {
-    event.preventDefault();
-    openLightbox(event.target.dataset.src, event.target.dataset.label);
-  }
+document.querySelectorAll('#bikeRows, #mobileCards').forEach((container) => {
+  container.addEventListener('click', (event) => {
+    const trigger = event.target.closest('.lightbox-trigger');
+    if (trigger) {
+      openLightbox(trigger.dataset.src, trigger.dataset.label);
+      return;
+    }
+  });
+  container.addEventListener('keydown', (event) => {
+    if ((event.key === 'Enter' || event.key === ' ') && event.target.classList.contains('lightbox-trigger')) {
+      event.preventDefault();
+      openLightbox(event.target.dataset.src, event.target.dataset.label);
+    }
+  });
 });
 document.querySelectorAll('.filter-group input, .filter-group select').forEach((el) => {
   el.addEventListener('change', render);
