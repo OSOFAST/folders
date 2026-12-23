@@ -184,6 +184,22 @@ tbody tr:nth-child(even) { background: #fafbfc; }
   .page-header { padding: 16px; }
   .notes { padding: 16px 16px 32px; }
 }
+.mobile-sort { display: none; }
+@media (max-width: 900px) {
+  .mobile-sort {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 16px 0;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .mobile-sort label { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .mobile-sort select { flex: 1; min-width: 0; min-height: 40px; padding: 6px 8px; font-size: 14px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--ink); }
+  .mobile-sort button { min-height: 40px; padding: 6px 10px; font-size: 13px; background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border); }
+}
 @media (max-width: 480px) {
   .filter-grid { grid-template-columns: 1fr; }
   .page-header button { width: 100%; }
@@ -193,6 +209,7 @@ tbody tr:nth-child(even) { background: #fafbfc; }
 }
 @media print {
   .mobile-cards { display: none; }
+  .mobile-sort { display: none; }
   .table-wrap { display: block; }
   .filters { display: none; }
   .table-wrap { overflow: visible; padding: 0; }
@@ -256,6 +273,11 @@ tbody tr:nth-child(even) { background: #fafbfc; }
       </div>
     </div>
   </details>
+  <div class="mobile-sort" id="mobileSortBar">
+    <label for="mobileSortKey">Sort by</label>
+    <select id="mobileSortKey"></select>
+    <button id="mobileSortDir" type="button">Descending</button>
+  </div>
   <div class="table-wrap">
     <table id="bikeTable">
       <thead>
@@ -1694,12 +1716,37 @@ function matchesFilters(bike, filters) {
   return true;
 }
 
+const sortOptions = [
+  { key: 'score', label: 'Score' },
+  { key: 'name', label: 'Bike' },
+  { key: 'weightLb', label: 'Weight' },
+  { key: 'volume', label: 'Folded' },
+  { key: 'wheelIn', label: 'Wheels' },
+  { key: 'gears', label: 'Gears' },
+  { key: 'brakes', label: 'Brakes' },
+  { key: 'suspension', label: 'Suspension' },
+  { key: 'frame', label: 'Frame' },
+  { key: 'fitRank', label: 'Fit' },
+  { key: 'shippingRank', label: 'US Shipping' },
+  { key: 'price', label: 'Price' }
+];
+const mobileSortKey = document.getElementById('mobileSortKey');
+sortOptions.forEach((option) => {
+  const element = document.createElement('option');
+  element.value = option.key;
+  element.textContent = option.label;
+  mobileSortKey.appendChild(element);
+});
+mobileSortKey.value = sortKey;
+
 function render() {
   const filters = getFilters();
   const filtered = bikes.filter((bike) => matchesFilters(bike, filters));
   const sorted = [...filtered].sort((a, b) => compare(a, b, sortKey, sortDir));
   document.getElementById('bikeRows').innerHTML = sorted.map(rowHtml).join('');
   document.getElementById('mobileCards').innerHTML = sorted.map(cardHtml).join('');
+  document.getElementById('mobileSortKey').value = sortKey;
+  document.getElementById('mobileSortDir').textContent = sortDir === 1 ? 'Ascending' : 'Descending';
   document.getElementById('filterCount').textContent = 'Showing ' + sorted.length + ' of ' + bikes.length + ' bikes';
   document.querySelectorAll('th[data-key]').forEach((th) => {
     th.classList.remove('sorted-asc', 'sorted-desc');
@@ -1731,6 +1778,16 @@ document.querySelectorAll('th[data-key]').forEach((th) => {
       th.click();
     }
   });
+});
+
+document.getElementById('mobileSortKey').addEventListener('change', (event) => {
+  sortKey = event.target.value;
+  sortDir = sortKey === 'score' ? -1 : 1;
+  render();
+});
+document.getElementById('mobileSortDir').addEventListener('click', () => {
+  sortDir *= -1;
+  render();
 });
 
 function openLightbox(src, label) {
