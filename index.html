@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Folding Bike Comparison - USD</title>
+<script>
+  (function () {
+    var theme = null;
+    try { theme = localStorage.getItem('bike-theme'); } catch (e) {}
+    if (theme !== 'dark' && theme !== 'light') theme = null;
+    if (!theme) {
+      theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', theme);
+  })();
+</script>
 <style>
 :root {
   --surface: #ffffff;
@@ -11,6 +22,7 @@
   --header: #eef2f6;
   --group: #dfe7ef;
   --ink: #1f2933;
+  --foreground: #1f2933;
   --muted: #52606d;
   --border: #d9dee5;
   --accent: #1f4e79;
@@ -18,7 +30,32 @@
   --success: #2f6b2f;
   --warning: #8a5300;
   --danger: #a61b1b;
+  --button-text: #ffffff;
+  color-scheme: light;
 }
+html[data-theme="dark"] {
+  --surface: #1a202c;
+  --surface-alt: #242b38;
+  --header: #2d3748;
+  --group: #2d3748;
+  --ink: #e2e8f0;
+  --foreground: #e2e8f0;
+  --muted: #a0aec0;
+  --border: #4a5568;
+  --accent: #63b3ed;
+  --accent-hover: #90cdf4;
+  --success: #68d391;
+  --warning: #f6ad55;
+  --danger: #fc8181;
+  --button-text: #1a202c;
+  color-scheme: dark;
+}
+html[data-theme="dark"] tbody tr:nth-child(even) { background: #232b38; }
+html[data-theme="dark"] .photo-box { background: #242b38; }
+html[data-theme="dark"] .photo-label { background: rgba(26, 32, 44, 0.88); }
+html[data-theme="dark"] .lightbox-content { background: #1a202c; }
+html[data-theme="dark"] .lightbox-close { background: var(--accent); color: var(--button-text); }
+html[data-theme="dark"] .lightbox-label { color: var(--ink); }
 * { box-sizing: border-box; }
 body {
   margin: 0;
@@ -37,12 +74,13 @@ body {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
+.header-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 h1 { font-size: 22px; margin: 0 0 4px; }
 .subtitle { margin: 0; color: var(--muted); font-size: 14px; }
 button {
   min-height: 44px;
   background: var(--accent);
-  color: #ffffff;
+  color: var(--button-text);
   border: 0;
   border-radius: 6px;
   padding: 10px 14px;
@@ -61,7 +99,7 @@ table {
   font-size: 13px;
 }
 th, td {
-  border-bottom: 1px solid #e4e7eb;
+  border-bottom: 1px solid var(--border);
   padding: 7px;
   vertical-align: top;
   text-align: left;
@@ -69,7 +107,7 @@ th, td {
 thead th { background: var(--header); font-weight: 600; }
 .group-row th { background: var(--group); text-align: center; }
 .column-row th[data-key] { cursor: pointer; }
-.column-row th[data-key]:hover { background: #dce6f0; }
+.column-row th[data-key]:hover { background: var(--group); }
 tbody tr:nth-child(even) { background: #fafbfc; }
 .bike-name { font-weight: 600; min-width: 150px; }
 .bike-name a { color: var(--accent); text-decoration: none; }
@@ -98,15 +136,15 @@ tbody tr:nth-child(even) { background: #fafbfc; }
   background: rgba(255, 255, 255, 0.88);
   color: var(--muted);
 }
-.photo-placeholder { color: #9aa5b1; font-size: 11px; text-align: center; padding: 4px; }
+.photo-placeholder { color: var(--muted); font-size: 11px; text-align: center; padding: 4px; }
 .dimensions { white-space: nowrap; min-width: 135px; }
 .volume { color: var(--muted); font-size: 12px; margin-top: 3px; }
 .note-recommendation { font-weight: 600; color: var(--foreground); font-size: 12px; margin-bottom: 3px; }
 .row-note strong { color: var(--foreground); font-weight: 600; }
-.row-note { color: #7b8794; font-size: 11px; line-height: 1.35; margin-top: 4px; max-width: 260px; }
+.row-note { color: var(--muted); font-size: 11px; line-height: 1.35; margin-top: 4px; max-width: 260px; }
 #bikeTable th:nth-child(13), #bikeTable td:nth-child(13) { width: 260px; min-width: 260px; }
 .note-status { font-weight: 600; font-size: 12px; margin-bottom: 4px; }
-.muted { color: #7b8794; }
+.muted { color: var(--muted); }
 .badge {
   display: inline-block;
   padding: 2px 6px;
@@ -122,11 +160,11 @@ tbody tr:nth-child(even) { background: #fafbfc; }
 .shipping-high { color: var(--success); font-weight: 600; }
 .shipping-medium { color: var(--warning); font-weight: 600; }
 .shipping-low { color: var(--danger); font-weight: 600; }
-.shipping-tbc { color: #7b8794; font-weight: 600; }
+.shipping-tbc { color: var(--muted); font-weight: 600; }
 .shipping-owned { color: #5b3e8c; font-weight: 600; }
 .notes { padding: 20px 24px 40px; max-width: 1100px; }
 .notes h2 { font-size: 16px; margin: 20px 0 8px; }
-.notes p, .notes li { font-size: 13px; line-height: 1.5; color: #3e4c59; }
+.notes p, .notes li { font-size: 13px; line-height: 1.5; color: var(--ink); }
 .notes ul { padding-left: 20px; }
 
 .lightbox-trigger { cursor: zoom-in; }
@@ -202,6 +240,7 @@ tbody tr:nth-child(even) { background: #fafbfc; }
 }
 @media (max-width: 480px) {
   .filter-grid { grid-template-columns: 1fr; }
+  .header-controls { width: 100%; flex-direction: column; }
   .page-header button { width: 100%; }
   .card-top { flex-direction: column; }
   .card-price { white-space: normal; }
@@ -224,7 +263,10 @@ tbody tr:nth-child(even) { background: #fafbfc; }
     <h1>Folding bike comparison</h1>
     <p class="subtitle">Prices in USD. Rider height 185 cm = 6'1". <span id="rowCount"></span>. Current units: <span id="unitLabel">inches, pounds, cubic feet</span>.</p>
   </div>
-  <button id="unitToggle" type="button">Switch to metric (cm / kg / L)</button>
+  <div class="header-controls">
+    <button id="themeToggle" type="button" aria-pressed="false">Dark mode</button>
+    <button id="unitToggle" type="button">Switch to metric (cm / kg / L)</button>
+  </div>
 </header>
 <main>
   <details class="filters" id="filters">
@@ -1759,6 +1801,23 @@ function render() {
   document.getElementById('unitLabel').textContent = unit === 'imperial' ? 'inches, pounds, cubic feet' : 'centimeters, kilograms, liters';
   document.getElementById('fitHeader').textContent = unit === 'imperial' ? "Fit (6'1\")" : "Fit (185cm)";
 }
+
+const themeToggle = document.getElementById('themeToggle');
+function currentTheme() {
+  return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+}
+function updateThemeToggle() {
+  const dark = currentTheme() === 'dark';
+  themeToggle.textContent = dark ? 'Light mode' : 'Dark mode';
+  themeToggle.setAttribute('aria-pressed', dark ? 'true' : 'false');
+}
+themeToggle.addEventListener('click', () => {
+  const next = currentTheme() === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try { localStorage.setItem('bike-theme', next); } catch (e) {}
+  updateThemeToggle();
+});
+updateThemeToggle();
 
 document.getElementById('rowCount').textContent = bikes.length + ' bikes';
 document.getElementById('unitToggle').addEventListener('click', () => {
