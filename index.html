@@ -1762,12 +1762,14 @@ function matchesFilters(bike, filters) {
 }
 
 const mobileSortOptions = [
+  { key: 'score', label: 'Score' },
   { key: 'weightLb', label: 'Weight' },
   { key: 'volume', label: 'Volume' },
   { key: 'gears', label: 'Gears' },
   { key: 'price', label: 'Price' }
 ];
 const mobileSortKey = document.getElementById('mobileSortKey');
+let mobileSortUsed = false;
 mobileSortOptions.forEach((option) => {
   const element = document.createElement('option');
   element.value = option.key;
@@ -1775,9 +1777,12 @@ mobileSortOptions.forEach((option) => {
   mobileSortKey.appendChild(element);
 });
 function ensureMobileSort() {
-  if (window.innerWidth <= 900 && !mobileSortOptions.some((option) => option.key === sortKey)) {
-    sortKey = 'weightLb';
-    sortDir = 1;
+  if (window.innerWidth <= 900) {
+    const allowed = mobileSortOptions.some((option) => option.key === sortKey);
+    if (!allowed || (!mobileSortUsed && sortKey === 'score')) {
+      sortKey = 'weightLb';
+      sortDir = 1;
+    }
   }
 }
 ensureMobileSort();
@@ -1852,11 +1857,13 @@ document.querySelectorAll('th[data-key]').forEach((th) => {
 });
 
 document.getElementById('mobileSortKey').addEventListener('change', (event) => {
+  mobileSortUsed = true;
   sortKey = event.target.value;
-  sortDir = 1;
+  sortDir = sortKey === 'score' ? -1 : 1;
   render();
 });
 document.getElementById('mobileSortDir').addEventListener('click', () => {
+  mobileSortUsed = true;
   sortDir *= -1;
   render();
 });
