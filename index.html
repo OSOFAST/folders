@@ -172,17 +172,18 @@ tbody tr:nth-child(even) { background: #fafbfc; }
 .lightbox[hidden] { display: none; }
 .lightbox { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 24px; }
 .lightbox-content { position: relative; max-width: 92vw; max-height: 92vh; background: #ffffff; padding: 12px; border-radius: 8px; }
-.lightbox-image { display: block; max-width: 88vw; max-height: 82vh; object-fit: contain; }
+.lightbox-image { display: block; max-width: 88vw; max-height: 82vh; object-fit: contain; cursor: zoom-out; }
 .lightbox-close { position: absolute; top: 8px; right: 8px; min-height: 36px; padding: 4px 10px; background: #1f2933; color: #ffffff; border-radius: 4px; }
 .lightbox-label { margin-top: 8px; text-align: center; font-size: 14px; color: #1f2933; }
-.filters { margin: 16px 24px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
-.filters summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; cursor: pointer; font-weight: 600; list-style: none; }
+.filters { margin: 16px 24px 0; background: var(--accent); border: 1px solid var(--accent); border-radius: 6px; overflow: hidden; }
+.filters summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; cursor: pointer; font-weight: 600; list-style: none; color: var(--button-text); }
+.filters summary:hover { background: var(--accent-hover); }
 .filters summary::-webkit-details-marker { display: none; }
 .filters summary::before { content: '▸'; margin-right: 8px; }
 .filters[open] summary::before { content: '▾'; }
-.filters summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.filter-count { font-weight: 400; color: var(--muted); font-size: 13px; }
-.filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px 20px; padding: 12px 14px 14px; border-top: 1px solid var(--border); }
+.filters summary:focus-visible { outline: 2px solid var(--button-text); outline-offset: -2px; }
+.filter-count { font-weight: 400; color: var(--button-text); font-size: 13px; opacity: 0.85; }
+.filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px 20px; padding: 12px 14px 14px; border-top: 1px solid var(--border); background: var(--surface); }
 .filter-group { border: 0; padding: 0; margin: 0; min-width: 0; }
 .filter-group legend { font-size: 12px; font-weight: 600; color: var(--muted); padding: 0; margin-bottom: 4px; }
 .filter-group label { display: inline-flex; align-items: center; gap: 4px; margin-right: 10px; font-size: 13px; white-space: nowrap; }
@@ -366,7 +367,7 @@ tbody tr:nth-child(even) { background: #fafbfc; }
 <div id="lightbox" class="lightbox" hidden>
   <div class="lightbox-content" role="dialog" aria-modal="true" aria-label="Large bike image">
     <button id="lightboxClose" class="lightbox-close" type="button" aria-label="Close large image">Close</button>
-    <img id="lightboxImage" class="lightbox-image" alt="">
+    <img id="lightboxImage" class="lightbox-image" alt="" title="Click to close" tabindex="0">
     <div id="lightboxLabel" class="lightbox-label"></div>
   </div>
 </div>
@@ -1874,6 +1875,13 @@ function closeLightbox() {
   document.getElementById('lightboxImage').removeAttribute('src');
 }
 document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+document.getElementById('lightboxImage').addEventListener('click', closeLightbox);
+document.getElementById('lightboxImage').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    closeLightbox();
+  }
+});
 document.getElementById('lightbox').addEventListener('click', (event) => {
   if (event.target === document.getElementById('lightbox')) closeLightbox();
 });
