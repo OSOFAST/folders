@@ -222,6 +222,25 @@ tbody tr:nth-child(even) { background: #fafbfc; }
   .filter-grid { grid-template-columns: 1fr 1fr; }
   .page-header { padding: 16px; }
   .notes { padding: 16px 16px 32px; }
+  .card-photos .photos {
+    display: flex;
+    gap: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .card-photos .photos::-webkit-scrollbar { display: none; }
+  .card-photos .photo-box {
+    flex: 0 0 100%;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    scroll-snap-align: center;
+  }
+  .card-photos .photo-label { font-size: 12px; padding: 4px 0; }
+  .card-photo-hint { font-size: 11px; color: var(--muted); text-align: center; margin-top: 4px; }
 }
 .mobile-sort { display: none; }
 @media (max-width: 900px) {
@@ -331,7 +350,7 @@ tbody tr:nth-child(even) { background: #fafbfc; }
           <th data-key="name" tabindex="0">Bike</th>
           <th>Photos</th>
           <th data-key="weightLb" tabindex="0">Weight</th>
-          <th data-key="volume" tabindex="0">Folded</th>
+          <th data-key="volume" tabindex="0">Folded Size</th>
           <th data-key="wheelIn" tabindex="0">Wheels</th>
           <th data-key="gears" tabindex="0" title="Sorts numerically by the first number in the gear count.">Gears</th>
           <th data-key="brakes" tabindex="0">Brakes</th>
@@ -388,7 +407,7 @@ const bikes = [
     "frame": "Series-6 aluminum alloy",
     "fit": "145-190 cm",
     "fitRank": 3,
-    "score": 6.4,
+    "score": 6.3,
     "status": {
       "label": "Sold out at aezoom",
       "cls": "low"
@@ -399,9 +418,9 @@ const bikes = [
       "rank": 2
     },
     "price": {
-      "value": 1844,
-      "prefix": "~",
-      "note": "converted from SGD 2,399; exact USD TBC"
+      "value": 1881,
+      "prefix": "",
+      "note": "USD price supplied by user."
     },
     "photos": {
       "folded": "assets/takachia-a20-folded.jpg",
@@ -414,7 +433,7 @@ const bikes = [
     "provisional": true,
     "recommendation": "ultra-light commuter value",
     "pros": "The 9.5 kg aluminum frame, 20-inch wheels, and 9-speed Sora drivetrain suit commuting and longer rides.",
-    "cons": "The folded package is larger than the smallest options, there is no suspension, and US delivery is via international dealer. The USD price is an approximate conversion from SGD; folded dimensions conflict across official sources.",
+    "cons": "The folded package is larger than the smallest options, there is no suspension, and US delivery is via international dealer. Folded dimensions conflict across official sources.",
     "derived": {
       "volumeL": 143.616,
       "weightLb": 20.9439149071,
@@ -442,7 +461,7 @@ const bikes = [
     "weightKg": 13.61,
     "wheels": "20\"",
     "wheelIn": 20,
-    "gears": "8",
+    "gears": "8 (internal)",
     "brakes": "Hydraulic disc",
     "frame": "Aluminum folding frame",
     "fit": "137-193 cm",
@@ -675,7 +694,7 @@ const bikes = [
     "weightKg": 11.8,
     "wheels": "20\"",
     "wheelIn": 20,
-    "gears": "11",
+    "gears": "11 (internal)",
     "brakes": "Disc",
     "frame": "Titanium / steel",
     "fit": "TBC",
@@ -1262,7 +1281,7 @@ const bikes = [
     "weightKg": 12.1,
     "wheels": "18\"",
     "wheelIn": 18,
-    "gears": "5",
+    "gears": "5 (internal)",
     "brakes": "TBC",
     "frame": "Single-arm left fork / aluminum",
     "fit": "TBC",
@@ -1793,11 +1812,11 @@ function cardHtml(bike) {
       '<div class="card-title"><span class="card-score">Score ' + score + '</span><h3>' + name + '</h3></div>' +
       '<div class="card-price">' + priceCell(bike) + '</div>' +
     '</div>' +
-    '<div class="card-photos">' + photoCell(bike) + '</div>' +
+    '<div class="card-photos">' + photoCell(bike) + '<div class="card-photo-hint">Swipe left or right for folded / unfolded</div></div>' +
     recommendation + prosNote + consNote +
     '<dl class="card-specs">' +
       '<div><dt>Weight</dt><dd>' + esc(derived.weight) + '</dd></div>' +
-      '<div><dt>Folded</dt><dd>' + esc(derived.dims) + '<br>' + esc(derived.volume) + '</dd></div>' +
+      '<div><dt>Folded Size</dt><dd>' + esc(derived.dims) + '<br>' + esc(derived.volume) + '</dd></div>' +
       '<div><dt>Wheels</dt><dd>' + esc(bike.wheels) + '</dd></div>' +
       '<div><dt>Gears</dt><dd>' + esc(bike.gears) + '</dd></div>' +
       '<div><dt>Brakes</dt><dd>' + esc(bike.brakes) + '</dd></div>' +
