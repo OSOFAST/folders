@@ -222,25 +222,6 @@ tbody tr:nth-child(even) { background: #fafbfc; }
   .filter-grid { grid-template-columns: 1fr 1fr; }
   .page-header { padding: 16px; }
   .notes { padding: 16px 16px 32px; }
-  .card-photos .photos {
-    display: flex;
-    gap: 0;
-    max-width: 100%;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  .card-photos .photos::-webkit-scrollbar { display: none; }
-  .card-photos .photo-box {
-    flex: 0 0 100%;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 3;
-    scroll-snap-align: center;
-  }
-  .card-photos .photo-label { font-size: 12px; padding: 4px 0; }
-  .card-photo-hint { font-size: 11px; color: var(--muted); text-align: center; margin-top: 4px; }
 }
 .mobile-sort { display: none; }
 @media (max-width: 900px) {
@@ -375,7 +356,7 @@ tbody tr:nth-child(even) { background: #fafbfc; }
       <li><strong>Suspension</strong>: Front, Rear, Both, or None. None means no suspension is listed in the sources checked; TBC means unresolved or conflicting.</li>
       <li><strong>Sort ties</strong> break by score descending, then smaller folded volume, then lower price, then name. Missing values sort last.</li>
       <li><strong>Prices</strong> are USD. A leading ~ means an approximate FX conversion; no US price was found.</li>
-      <li><strong>Photos</strong> are manufacturer or reseller images where available. Click a photo to open a larger view. TBC means no verified image.</li>
+      <li><strong>Photos</strong> are user-supplied or manufacturer/reseller images where available. Click a photo to open a larger view; swipe or use arrow keys to switch between folded and unfolded. TBC means no verified image.</li>
       <li><strong>Conflicts</strong>: Some specifications remain TBC where manufacturer and dealer sources conflict. See the Notes column for row-specific caveats.</li>
       <li><strong>Fit</strong>: values follow the unit toggle, so the column does not mix centimeters and inches.</li>
       <li><strong>Filters</strong>: Use the Filters panel above the table to include or exclude wheel sizes, weight, suspension, fit, and shipping. Reset restores all bikes.</li>
@@ -420,13 +401,13 @@ const bikes = [
     "price": {
       "value": 1881,
       "prefix": "",
-      "note": "USD price supplied by user."
+      "note": "Price supplied by user."
     },
     "photos": {
-      "folded": "assets/takachia-a20-folded.jpg",
-      "unfolded": "assets/takachia-a20-unfolded.jpg"
+      "folded": "assets/takachia-a20-folded.png",
+      "unfolded": "assets/takachia-a20-unfolded.png"
     },
-    "photoNote": "Official dealer photos; unfolded image is a promotional poster.",
+    "photoNote": "User-supplied photos.",
     "notes": "Official Takachia FAQ and spec sheet. Folded dimensions conflict across official sources.",
     "source": "https://aezoom.sg/collections/takachia-tiime-series/products/takachia-a20?variant=46554248904894",
     "suspension": "None",
@@ -1812,7 +1793,7 @@ function cardHtml(bike) {
       '<div class="card-title"><span class="card-score">Score ' + score + '</span><h3>' + name + '</h3></div>' +
       '<div class="card-price">' + priceCell(bike) + '</div>' +
     '</div>' +
-    '<div class="card-photos">' + photoCell(bike) + '<div class="card-photo-hint">Swipe left or right for folded / unfolded</div></div>' +
+    '<div class="card-photos">' + photoCell(bike) + '</div>' +
     recommendation + prosNote + consNote +
     '<dl class="card-specs">' +
       '<div><dt>Weight</dt><dd>' + esc(derived.weight) + '</dd></div>' +
@@ -2005,25 +1986,77 @@ document.getElementById('mobileSortDir').addEventListener('click', () => {
   render();
 });
 
-function openLightbox(src, label) {
-  const lightbox = document.getElementById('lightbox');
+let lightboxGallery = [];
+let lightboxIndex = 0;
+function renderLightboxImage() {
+  const photo = lightboxGallery[lightboxIndex];
   const image = document.getElementById('lightboxImage');
-  image.src = src;
-  image.alt = label;
-  document.getElementById('lightboxLabel').textContent = label;
-  lightbox.hidden = false;
+  image.src = photo.src;
+  image.alt = photo.label;
+  image.title = lightboxGallery.length > 1 ? 'Swipe or use arrow keys to change photo; click to close' : 'Click to close';
+  document.getElementById('lightboxLabel').textContent = photo.label;
+}
+function openLightbox(src, label) {
+  const bike = bikes.find((b) => b.photos && (b.photos.folded === src || b.photos.unfolded === src));
+  lightboxGallery = [];
+  if (bike) {
+    if (bike.photos.folded) lightboxGallery.push({ src: bike.photos.folded, label: 'Folded' });
+    if (bike.photos.unfolded) lightboxGallery.push({ src: bike.photos.unfolded, label: 'Unfolded' });
+  }
+  if (!lightboxGallery.length) lightboxGallery = [{ src: src, label: label }];
+  lightboxIndex = Math.max(0, lightboxGallery.findIndex((photo) => photo.src === src));
+  renderLightboxImage();
+  document.getElementById('lightbox').hidden = false;
   document.getElementById('lightboxClose').focus();
+}
+function stepLightbox(direction) {
+  if (lightboxGallery.length < 2) return;
+  lightboxIndex = (lightboxIndex + direction + lightboxGallery.length) % lightboxGallery.length;
+  renderLightboxImage();
 }
 function closeLightbox() {
   document.getElementById('lightbox').hidden = true;
   document.getElementById('lightboxImage').removeAttribute('src');
 }
 document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
-document.getElementById('lightboxImage').addEventListener('click', closeLightbox);
+const lightboxImage = document.getElementById('lightboxImage');
+lightboxImage.style.touchAction = 'none';
+let lightboxTouchStartX = 0;
+let lightboxTouchStartY = 0;
+let lightboxSwiped = false;
+lightboxImage.addEventListener('touchstart', (event) => {
+  lightboxTouchStartX = event.changedTouches[0].clientX;
+  lightboxTouchStartY = event.changedTouches[0].clientY;
+  lightboxSwiped = false;
+}, { passive: true });
+lightboxImage.addEventListener('touchend', (event) => {
+  const dx = event.changedTouches[0].clientX - lightboxTouchStartX;
+  const dy = event.changedTouches[0].clientY - lightboxTouchStartY;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+    lightboxSwiped = true;
+    stepLightbox(dx < 0 ? 1 : -1);
+    setTimeout(() => { lightboxSwiped = false; }, 350);
+  }
+}, { passive: true });
+lightboxImage.addEventListener('click', (event) => {
+  if (lightboxSwiped) {
+    event.preventDefault();
+    event.stopPropagation();
+    lightboxSwiped = false;
+    return;
+  }
+  closeLightbox();
+});
 document.getElementById('lightboxImage').addEventListener('keydown', (event) => {
   if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault();
     closeLightbox();
+  } else if (event.key === 'ArrowLeft') {
+    event.preventDefault();
+    stepLightbox(-1);
+  } else if (event.key === 'ArrowRight') {
+    event.preventDefault();
+    stepLightbox(1);
   }
 });
 document.getElementById('lightbox').addEventListener('click', (event) => {
