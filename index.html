@@ -9,9 +9,7 @@
     var theme = null;
     try { theme = localStorage.getItem('bike-theme'); } catch (e) {}
     if (theme !== 'dark' && theme !== 'light') theme = null;
-    if (!theme) {
-      theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
+    if (!theme) theme = 'dark';
     document.documentElement.setAttribute('data-theme', theme);
   })();
 </script>
@@ -75,6 +73,8 @@ body {
   border-bottom: 1px solid var(--border);
 }
 .header-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#themeToggle { width: 44px; min-width: 44px; padding: 10px; display: inline-flex; align-items: center; justify-content: center; }
+#themeToggle svg { width: 22px; height: 22px; display: block; }
 h1 { font-size: 22px; margin: 0 0 4px; }
 .subtitle { margin: 0; color: var(--muted); font-size: 14px; }
 button {
@@ -240,8 +240,10 @@ tbody tr:nth-child(even) { background: #fafbfc; }
 }
 @media (max-width: 480px) {
   .filter-grid { grid-template-columns: 1fr; }
-  .header-controls { width: 100%; flex-direction: column; }
-  .page-header button { width: 100%; }
+  .header-controls { width: 100%; flex-direction: row; flex-wrap: nowrap; }
+  .page-header button { width: auto; }
+  #themeToggle { flex: 0 0 44px; width: 44px; }
+  #unitToggle { flex: 1; }
   .card-top { flex-direction: column; }
   .card-price { white-space: normal; }
   .card-specs { grid-template-columns: 1fr; }
@@ -264,7 +266,7 @@ tbody tr:nth-child(even) { background: #fafbfc; }
     <p class="subtitle">Prices in USD. Rider height 185 cm = 6'1". <span id="rowCount"></span>. Current units: <span id="unitLabel">inches, pounds, cubic feet</span>.</p>
   </div>
   <div class="header-controls">
-    <button id="themeToggle" type="button" aria-pressed="false">Dark mode</button>
+    <button id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode"></button>
     <button id="unitToggle" type="button">Switch to metric (cm / kg / L)</button>
   </div>
 </header>
@@ -1806,9 +1808,14 @@ const themeToggle = document.getElementById('themeToggle');
 function currentTheme() {
   return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
 }
+const sunIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>';
+const moonIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
 function updateThemeToggle() {
   const dark = currentTheme() === 'dark';
-  themeToggle.textContent = dark ? 'Light mode' : 'Dark mode';
+  themeToggle.innerHTML = dark ? sunIcon : moonIcon;
+  const label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+  themeToggle.setAttribute('aria-label', label);
+  themeToggle.setAttribute('title', label);
   themeToggle.setAttribute('aria-pressed', dark ? 'true' : 'false');
 }
 themeToggle.addEventListener('click', () => {
