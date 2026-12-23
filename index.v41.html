@@ -1,0 +1,2094 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folding Bike Comparison - USD</title>
+<script>
+  (function () {
+    var theme = null;
+    try { theme = localStorage.getItem('bike-theme'); } catch (e) {}
+    if (theme !== 'dark' && theme !== 'light') theme = null;
+    if (!theme) theme = 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
+  })();
+</script>
+<style>
+:root {
+  --surface: #ffffff;
+  --surface-alt: #f6f7f9;
+  --header: #eef2f6;
+  --group: #dfe7ef;
+  --ink: #1f2933;
+  --foreground: #1f2933;
+  --muted: #52606d;
+  --border: #d9dee5;
+  --accent: #1f4e79;
+  --accent-hover: #163a5c;
+  --success: #2f6b2f;
+  --warning: #8a5300;
+  --danger: #a61b1b;
+  --button-text: #ffffff;
+  color-scheme: light;
+}
+html[data-theme="dark"] {
+  --surface: #1a202c;
+  --surface-alt: #242b38;
+  --header: #2d3748;
+  --group: #2d3748;
+  --ink: #e2e8f0;
+  --foreground: #e2e8f0;
+  --muted: #a0aec0;
+  --border: #4a5568;
+  --accent: #63b3ed;
+  --accent-hover: #90cdf4;
+  --success: #68d391;
+  --warning: #f6ad55;
+  --danger: #fc8181;
+  --button-text: #1a202c;
+  color-scheme: dark;
+}
+html[data-theme="dark"] tbody tr:nth-child(even) { background: #232b38; }
+html[data-theme="dark"] .photo-box { background: #242b38; }
+html[data-theme="dark"] .photo-label { background: rgba(26, 32, 44, 0.88); }
+html[data-theme="dark"] .lightbox-content { background: #1a202c; }
+html[data-theme="dark"] .lightbox-close { background: var(--accent); color: var(--button-text); }
+html[data-theme="dark"] .lightbox-label { color: var(--ink); }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.header-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#themeToggle { width: 44px; min-width: 44px; padding: 10px; display: inline-flex; align-items: center; justify-content: center; }
+#themeToggle svg { width: 22px; height: 22px; display: block; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+.subtitle { margin: 0; color: var(--muted); font-size: 14px; }
+button {
+  min-height: 44px;
+  background: var(--accent);
+  color: var(--button-text);
+  border: 0;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 14px;
+  cursor: pointer;
+}
+button:hover { background: var(--accent-hover); }
+button:focus-visible, th[data-key]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.table-wrap { overflow-x: auto; padding: 16px 24px 0; }
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  min-width: 1550px;
+  background: var(--surface);
+  font-size: 13px;
+}
+th, td {
+  border-bottom: 1px solid var(--border);
+  padding: 7px;
+  vertical-align: top;
+  text-align: left;
+}
+thead th { background: var(--header); font-weight: 600; }
+.group-row th { background: var(--group); text-align: center; }
+.column-row th[data-key] { cursor: pointer; }
+.column-row th[data-key]:hover { background: var(--group); }
+tbody tr:nth-child(even) { background: #fafbfc; }
+.bike-name { font-weight: 600; min-width: 150px; }
+.bike-name a { color: var(--accent); text-decoration: none; }
+.bike-name a:hover { text-decoration: underline; }
+.photos { display: flex; gap: 6px; min-width: 145px; }
+.photo-box {
+  width: 68px;
+  height: 68px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8fafc;
+  position: relative;
+  overflow: hidden;
+}
+.photo-box img { width: 100%; height: 100%; object-fit: contain; }
+.photo-label {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  font-size: 9px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--muted);
+}
+.photo-placeholder { color: var(--muted); font-size: 11px; text-align: center; padding: 4px; }
+.dimensions { white-space: nowrap; min-width: 135px; }
+.volume { color: var(--muted); font-size: 12px; margin-top: 3px; }
+.note-recommendation { font-weight: 600; color: var(--foreground); font-size: 12px; margin-bottom: 3px; }
+.row-note strong { color: var(--foreground); font-weight: 600; }
+.row-note { color: var(--muted); font-size: 11px; line-height: 1.35; margin-top: 4px; max-width: 260px; }
+#bikeTable th:nth-child(13), #bikeTable td:nth-child(13) { width: 260px; min-width: 260px; }
+.note-status { font-weight: 600; font-size: 12px; margin-bottom: 4px; }
+.muted { color: var(--muted); }
+.badge {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.badge.active { background: #e3f2e1; color: var(--success); }
+.badge.owned { background: #e8e1f5; color: #5b3e8c; }
+.badge.cut { background: #f0f0f0; color: #666666; }
+.badge.conflict { background: #fff0d9; color: var(--warning); }
+.badge.previous { background: #e8eef5; color: #334e68; }
+.shipping-high { color: var(--success); font-weight: 600; }
+.shipping-medium { color: var(--warning); font-weight: 600; }
+.shipping-low { color: var(--danger); font-weight: 600; }
+.shipping-tbc { color: var(--muted); font-weight: 600; }
+.shipping-owned { color: #5b3e8c; font-weight: 600; }
+.notes { padding: 20px 24px 40px; max-width: 1100px; }
+.notes h2 { font-size: 16px; margin: 20px 0 8px; }
+.notes p, .notes li { font-size: 13px; line-height: 1.5; color: var(--ink); }
+.notes ul { padding-left: 20px; }
+
+.lightbox-trigger { cursor: zoom-in; }
+.lightbox-trigger:hover, .lightbox-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lightbox[hidden] { display: none; }
+.lightbox { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 24px; }
+.lightbox-content { position: relative; max-width: 92vw; max-height: 92vh; background: #ffffff; padding: 12px; border-radius: 8px; }
+.lightbox-image { display: block; max-width: 88vw; max-height: 82vh; object-fit: contain; cursor: zoom-out; }
+.lightbox-close { position: absolute; top: 8px; right: 8px; min-height: 36px; padding: 4px 10px; background: #1f2933; color: #ffffff; border-radius: 4px; }
+.lightbox-label { margin-top: 8px; text-align: center; font-size: 14px; color: #1f2933; }
+.filters { margin: 16px 24px 0; background: var(--accent); border: 1px solid var(--accent); border-radius: 6px; overflow: hidden; }
+.filters summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; cursor: pointer; font-weight: 600; list-style: none; color: var(--button-text); }
+.filters summary:hover { background: var(--accent-hover); }
+.filters summary::-webkit-details-marker { display: none; }
+.filters summary::before { content: '▸'; margin-right: 8px; }
+.filters[open] summary::before { content: '▾'; }
+.filters summary:focus-visible { outline: 2px solid var(--button-text); outline-offset: -2px; }
+.filter-count { font-weight: 400; color: var(--button-text); font-size: 13px; opacity: 0.85; }
+.filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px 20px; padding: 12px 14px 14px; border-top: 1px solid var(--border); background: var(--surface); }
+.filter-group { border: 0; padding: 0; margin: 0; min-width: 0; }
+.filter-group legend { font-size: 12px; font-weight: 600; color: var(--muted); padding: 0; margin-bottom: 4px; }
+.filter-group label { display: inline-flex; align-items: center; gap: 4px; margin-right: 10px; font-size: 13px; white-space: nowrap; }
+.filter-group input[type="checkbox"] { accent-color: var(--accent); }
+.filter-group select { min-height: 34px; padding: 4px 6px; font-size: 13px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--ink); }
+.filter-actions { display: flex; align-items: flex-end; }
+.filter-reset { min-height: 34px; padding: 6px 10px; font-size: 13px; background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border); }
+.filter-reset:hover { background: var(--header); }
+.mobile-cards { display: none; }
+.bike-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+.card-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.card-title { display: flex; gap: 8px; align-items: baseline; min-width: 0; }
+.card-score { font-weight: 700; color: var(--accent); white-space: nowrap; }
+.card-title h3 { margin: 0; font-size: 16px; }
+.card-title a { color: var(--accent); text-decoration: none; }
+.card-title a:hover { text-decoration: underline; }
+.card-price { white-space: nowrap; font-weight: 600; }
+.card-photos { margin: 10px 0; }
+.card-photos .photos { min-width: 0; }
+.card-photos .photo-box { width: 110px; height: 110px; }
+.bike-card .row-note { max-width: none; }
+.card-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin: 12px 0 0; }
+.card-specs div { min-width: 0; }
+.card-specs dt { font-size: 11px; color: var(--muted); font-weight: 600; }
+.card-specs dd { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .table-wrap { display: none; }
+  .mobile-cards { display: block; padding: 16px; }
+  .filters { margin: 12px 16px 0; }
+  .filter-grid { grid-template-columns: 1fr 1fr; }
+  .page-header { padding: 16px; }
+  .notes { padding: 16px 16px 32px; }
+}
+.mobile-sort { display: none; }
+@media (max-width: 900px) {
+  .mobile-sort {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 16px 0;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .mobile-sort label { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .mobile-sort select { flex: 1; min-width: 0; min-height: 40px; padding: 6px 8px; font-size: 14px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--ink); }
+  .mobile-sort button { min-height: 40px; padding: 6px 10px; font-size: 13px; background: var(--surface-alt); color: var(--ink); border: 1px solid var(--border); }
+}
+@media (max-width: 480px) {
+  .filter-grid { grid-template-columns: 1fr; }
+  .header-controls { width: 100%; flex-direction: row; flex-wrap: nowrap; }
+  .page-header button { width: auto; }
+  #themeToggle { flex: 0 0 44px; width: 44px; }
+  #unitToggle { flex: 1; }
+  .card-top { flex-direction: column; }
+  .card-price { white-space: normal; }
+  .card-specs { grid-template-columns: 1fr; }
+}
+@media print {
+  .mobile-cards { display: none; }
+  .mobile-sort { display: none; }
+  .table-wrap { display: block; }
+  .filters { display: none; }
+  .table-wrap { overflow: visible; padding: 0; }
+  table { min-width: 0; font-size: 10px; }
+  button { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="page-header">
+  <div>
+    <h1>Folding bike comparison</h1>
+    <p class="subtitle">Prices in USD. Rider height 185 cm = 6'1". <span id="rowCount"></span>. Current units: <span id="unitLabel">inches, pounds, cubic feet</span>.</p>
+  </div>
+  <div class="header-controls">
+    <button id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode"></button>
+    <button id="unitToggle" type="button">Switch to metric (cm / kg / L)</button>
+  </div>
+</header>
+<main>
+  <details class="filters" id="filters">
+    <summary>
+      <span>Filters</span>
+      <span id="filterCount" class="filter-count" aria-live="polite">Showing 21 of 21 bikes</span>
+    </summary>
+    <div class="filter-grid">
+      <fieldset class="filter-group">
+        <legend>Wheels</legend>
+        <label><input type="checkbox" name="wheels" value="16" checked> 16"</label>
+        <label><input type="checkbox" name="wheels" value="18" checked> 18"</label>
+        <label><input type="checkbox" name="wheels" value="20" checked> 20"</label>
+      </fieldset>
+      <fieldset class="filter-group">
+        <legend>Weight</legend>
+        <select id="weightFilter">
+          <option value="0">Any weight</option>
+          <option value="20">Under 20 lb / 9 kg</option>
+          <option value="25">Under 25 lb / 11 kg</option>
+          <option value="30">Under 30 lb / 14 kg</option>
+        </select>
+      </fieldset>
+      <fieldset class="filter-group">
+        <legend>Suspension</legend>
+        <label><input type="checkbox" name="suspension" value="None" checked> None</label>
+        <label><input type="checkbox" name="suspension" value="Rear" checked> Rear</label>
+        <label><input type="checkbox" name="suspension" value="Both" checked> Both</label>
+        <label><input type="checkbox" name="suspension" value="TBC" checked> TBC</label>
+      </fieldset>
+      <fieldset class="filter-group">
+        <legend>Fit</legend>
+        <label><input type="checkbox" name="fit" value="3" checked> Fits</label>
+        <label><input type="checkbox" name="fit" value="2" checked> At limit</label>
+        <label><input type="checkbox" name="fit" value="1" checked> Unverified</label>
+        <label><input type="checkbox" name="fit" value="0" checked> No fit</label>
+      </fieldset>
+      <fieldset class="filter-group">
+        <legend>US Shipping</legend>
+        <label><input type="checkbox" name="shipping" value="Easy" checked> Easy</label>
+        <label><input type="checkbox" name="shipping" value="Possible" checked> Possible</label>
+        <label><input type="checkbox" name="shipping" value="Unconfirmed" checked> Unconfirmed</label>
+      </fieldset>
+      <div class="filter-actions">
+        <button id="resetFilters" type="button" class="filter-reset">Reset filters</button>
+      </div>
+    </div>
+  </details>
+  <div class="mobile-sort" id="mobileSortBar">
+    <label for="mobileSortKey">Sort by</label>
+    <select id="mobileSortKey"></select>
+    <button id="mobileSortDir" type="button">Descending</button>
+  </div>
+  <div class="table-wrap">
+    <table id="bikeTable">
+      <thead>
+        <tr class="column-row">
+          <th data-key="score" tabindex="0" title="Rough formula: 10 x (compactness, weight, and value) x fit multiplier, plus an off-road bonus, capped at 10. Higher is better. * marks a provisional score where key specs are incomplete.">Score</th>
+          <th data-key="name" tabindex="0">Bike</th>
+          <th>Photos</th>
+          <th data-key="weightLb" tabindex="0">Weight</th>
+          <th data-key="volume" tabindex="0">Folded Size</th>
+          <th data-key="wheelIn" tabindex="0">Wheels</th>
+          <th data-key="gears" tabindex="0" title="Sorts numerically by the first number in the gear count.">Gears</th>
+          <th data-key="brakes" tabindex="0">Brakes</th>
+          <th data-key="suspension" tabindex="0">Suspension</th>
+          <th data-key="frame" tabindex="0">Frame</th>
+          <th data-key="fitRank" tabindex="0" id="fitHeader">Fit (6'1")</th>
+          <th data-key="shippingRank" tabindex="0" title="Likelihood of shipping to the US. Easy means a confirmed US path; Possible means a US path exists but variant, stock, or custom build is unresolved; Unconfirmed means US delivery was not confirmed, was refused, or no shipping information was found.">US Shipping Likelihood</th>
+          <th>Notes</th>
+          <th data-key="price" tabindex="0">Price (USD)</th>
+        </tr>
+      </thead>
+      <tbody id="bikeRows"></tbody>
+    </table>
+  </div>
+  <div id="mobileCards" class="mobile-cards"></div>
+  <section class="notes">
+    <h2>Legend and data notes</h2>
+    <ul>
+      <li><strong>At limit</strong> means the published rider range ends near 185 cm (6'1"), so fit is not comfortable.</li>
+      <li><strong>US Shipping Likelihood</strong>: Easy = confirmed US path; Possible = US path exists but variant, stock, or custom build is unresolved; Unconfirmed = US delivery was not confirmed, was refused, or no shipping information was found.</li>
+      <li><strong>Brakes</strong>: Disc means mechanical disc unless a source says hydraulic; Hydraulic disc is explicit; Semi-hydraulic disc is listed for Birdy UD20; V-brake and Caliper are rim brakes; TBC means unverified.</li>
+      <li><strong>Suspension</strong>: Front, Rear, Both, or None. None means no suspension is listed in the sources checked; TBC means unresolved or conflicting.</li>
+      <li><strong>Sort ties</strong> break by score descending, then smaller folded volume, then lower price, then name. Missing values sort last.</li>
+      <li><strong>Prices</strong> are USD. A leading ~ means an approximate FX conversion; no US price was found.</li>
+      <li><strong>Photos</strong> are user-supplied or manufacturer/reseller images where available. Click a photo to open a larger view; swipe or use arrow keys to switch between folded and unfolded. TBC means no verified image.</li>
+      <li><strong>Conflicts</strong>: Some specifications remain TBC where manufacturer and dealer sources conflict. See the Notes column for row-specific caveats.</li>
+      <li><strong>Fit</strong>: values follow the unit toggle, so the column does not mix centimeters and inches.</li>
+      <li><strong>Filters</strong>: Use the Filters panel above the table to include or exclude wheel sizes, weight, suspension, fit, and shipping. Reset restores all bikes.</li>
+    </ul>
+  </section>
+</main>
+
+<div id="lightbox" class="lightbox" hidden>
+  <div class="lightbox-content" role="dialog" aria-modal="true" aria-label="Large bike image">
+    <button id="lightboxClose" class="lightbox-close" type="button" aria-label="Close large image">Close</button>
+    <img id="lightboxImage" class="lightbox-image" alt="" title="Click to close" tabindex="0">
+    <div id="lightboxLabel" class="lightbox-label"></div>
+  </div>
+</div>
+<script>
+const bikes = [
+  {
+    "name": "Takachia A20",
+    "dimsCm": [
+      64,
+      33,
+      68
+    ],
+    "weightKg": 9.5,
+    "wheels": "20\"",
+    "wheelIn": 20,
+    "gears": "9",
+    "brakes": "Dual pivot C-brake",
+    "frame": "Series-6 aluminum alloy",
+    "fit": "145-190 cm",
+    "fitRank": 3,
+    "score": 6.3,
+    "status": {
+      "label": "Sold out at aezoom",
+      "cls": "low"
+    },
+    "shipping": {
+      "label": "Possible",
+      "cls": "medium",
+      "rank": 2
+    },
+    "price": {
+      "value": 1881,
+      "prefix": "",
+      "note": "Price supplied by user."
+    },
+    "photos": {
+      "folded": "assets/takachia-a20-folded.png",
+      "unfolded": "assets/takachia-a20-unfolded.png"
+    },
+    "photoNote": "User-supplied photos.",
+    "notes": "Official Takachia FAQ and spec sheet. Folded dimensions conflict across official sources.",
+    "source": "https://aezoom.sg/collections/takachia-tiime-series/products/takachia-a20?variant=46554248904894",
+    "suspension": "None",
+    "provisional": true,
+    "recommendation": "ultra-light commuter value",
+    "pros": "The 9.5 kg aluminum frame, 20-inch wheels, and 9-speed Sora drivetrain suit commuting and longer rides.",
+    "cons": "The folded package is larger than the smallest options, there is no suspension, and US delivery is via international dealer. Folded dimensions conflict across official sources.",
+    "derived": {
+      "volumeL": 143.616,
+      "weightLb": 20.9439149071,
+      "imperial": {
+        "dims": "25.2 x 13.0 x 26.8 in",
+        "volume": "5.07 cu.ft",
+        "weight": "20.9 lb"
+      },
+      "metric": {
+        "dims": "64.0 x 33.0 x 68.0 cm",
+        "volume": "143.6 L",
+        "weight": "9.5 kg"
+      }
+    },
+    "fitImperial": "4'9\" to 6'3\"",
+    "fitMetric": "145-190 cm"
+  },
+  {
+    "name": "Priority Folder 8",
+    "dimsCm": [
+      30.48,
+      76.2,
+      60.96
+    ],
+    "weightKg": 13.61,
+    "wheels": "20\"",
+    "wheelIn": 20,
+    "gears": "8 (internal)",
+    "brakes": "Hydraulic disc",
+    "frame": "Aluminum folding frame",
+    "fit": "137-193 cm",
+    "fitRank": 3,
+    "score": 4.8,
+    "status": {
+      "label": "Active",
+      "cls": "active"
+    },
+    "shipping": {
+      "label": "Easy",
+      "cls": "high",
+      "rank": 3
+    },
+    "price": {
+      "value": 1199,
+      "prefix": "",
+      "note": "US price confirmed by user."
+    },
+    "photos": {
+      "folded": "assets/priority-folder-8-folded.png",
+      "unfolded": "assets/priority-folder-8-unfolded.png"
+    },
+    "photoNote": "Folded and unfolded photos supplied.",
+    "notes": "Official Folder 8 specs; Gloss Charcoal variant.",
+    "source": "https://www.prioritybicycles.com/products/folder?variant=43200938606669",
+    "suspension": "None",
+    "provisional": false,
+    "recommendation": "belt drive commuter value",
+    "pros": "The Gates belt drive, hydraulic discs, and 20-inch wheels suit daily commuting, and US shipping is straightforward.",
+    "cons": "It is heavy at 30 pounds, the folded package is larger than the smallest options, and there is no suspension. The free shipping code ends 12/31; otherwise UPS Ground is $39.99.",
+    "derived": {
+      "volumeL": 141.58423295999998,
+      "weightLb": 30.004913882698,
+      "imperial": {
+        "dims": "12.0 x 30.0 x 24.0 in",
+        "volume": "5.00 cu.ft",
+        "weight": "30.0 lb"
+      },
+      "metric": {
+        "dims": "30.5 x 76.2 x 61.0 cm",
+        "volume": "141.6 L",
+        "weight": "13.6 kg"
+      }
+    },
+    "fitImperial": "4'6\" to 6'4\"",
+    "fitMetric": "137-193 cm"
+  },
+  {
+    "name": "Aceoffix T1",
+    "dimsCm": [
+      58.5,
+      64.5,
+      27.0
+    ],
+    "weightKg": 7.96,
+    "wheels": "16\"",
+    "wheelIn": 16,
+    "gears": "5",
+    "brakes": "Caliper",
+    "frame": "6069 aluminum / carbon fork",
+    "fit": "TBC",
+    "fitRank": 1,
+    "score": 5.5,
+    "status": {
+      "label": "Cut: 16\" wheels",
+      "cls": "cut"
+    },
+    "shipping": {
+      "label": "Unconfirmed",
+      "cls": "low",
+      "rank": 1
+    },
+    "price": {
+      "value": 1467,
+      "prefix": "~",
+      "note": "converted; no US price found"
+    },
+    "photos": {
+      "folded": "https://www.aceoffix.sg/cdn/shop/files/IMG-20250215-WA0019.jpg?v=1739934700&width=1946",
+      "unfolded": null
+    },
+    "photoNote": "",
+    "notes": "Light and compact with rear suspension, but the 16-inch wheels and caliper brakes limit its appeal. Fit is unpublished and US shipping is unconfirmed.",
+    "suspension": "Rear",
+    "source": "https://www.aceoffix.sg/products/t1",
+    "provisional": true,
+    "recommendation": "light compact option",
+    "pros": "It is light and compact, with rear suspension.",
+    "cons": "The 16-inch wheels and caliper brakes limit its appeal. Fit is unpublished and US shipping is unconfirmed.",
+    "derived": {
+      "volumeL": 101.87775,
+      "weightLb": 17.548796069528,
+      "imperial": {
+        "dims": "23.0 x 25.4 x 10.6 in",
+        "volume": "3.60 cu.ft",
+        "weight": "17.5 lb"
+      },
+      "metric": {
+        "dims": "58.5 x 64.5 x 27.0 cm",
+        "volume": "101.9 L",
+        "weight": "8.0 kg"
+      }
+    },
+    "fitImperial": "TBC",
+    "fitMetric": "TBC"
+  },
+  {
+    "name": "Aceoffix R1",
+    "dimsCm": null,
+    "volumeL": null,
+    "weightKg": 8.2,
+    "wheels": "16\"",
+    "wheelIn": 16,
+    "gears": "7",
+    "brakes": "Caliper",
+    "frame": "7071 aluminum / carbon bar",
+    "fit": "150-200 cm",
+    "fitRank": 3,
+    "score": 5.0,
+    "status": {
+      "label": "Cut: 16\" wheels",
+      "cls": "cut"
+    },
+    "shipping": {
+      "label": "Unconfirmed",
+      "cls": "low",
+      "rank": 1
+    },
+    "price": {
+      "value": 1544,
+      "prefix": "~",
+      "note": "converted; no US price found"
+    },
+    "photos": {
+      "folded": "https://www.aceoffix.sg/cdn/shop/files/18-20250107_125737_0017.png?v=1736232118&width=1946",
+      "unfolded": "https://www.aceoffix.sg/cdn/shop/files/12-20250107_125736_0011.png?v=1736232118&width=1946"
+    },
+    "photoNote": "",
+    "notes": "Brompton-style trifold with a light aluminium frame and wide fit range. Folded dimensions are unpublished, and US shipping is unconfirmed.",
+    "suspension": "None",
+    "source": "https://www.aceoffix.sg/products/aceoffix-r1-flame-lacquer-aluminium-bike",
+    "provisional": true,
+    "recommendation": "light compact trifold",
+    "pros": "The Brompton-style trifold has a light aluminium frame and a wide fit range.",
+    "cons": "It has no suspension and uses caliper brakes. Folded dimensions are unpublished, and US shipping is unconfirmed.",
+    "derived": {
+      "volumeL": null,
+      "weightLb": 18.07790549876,
+      "imperial": {
+        "dims": "TBC",
+        "volume": "TBC",
+        "weight": "18.1 lb"
+      },
+      "metric": {
+        "dims": "TBC",
+        "volume": "TBC",
+        "weight": "8.2 kg"
+      }
+    },
+    "fitImperial": "4'11\" to 6'7\"",
+    "fitMetric": "150-200 cm"
+  },
+  {
+    "name": "VELLO Rocky Titanium",
+    "dimsCm": [
+      79.0,
+      29.0,
+      57.0
+    ],
+    "weightKg": 10.9,
+    "wheels": "20\"",
+    "wheelIn": 20,
+    "gears": "10",
+    "brakes": "Hydraulic disc",
+    "frame": "Titanium / steel",
+    "fit": "150-195 cm",
+    "fitRank": 3,
+    "score": 4.8,
+    "status": {
+      "label": "Active",
+      "cls": "active"
+    },
+    "shipping": {
+      "label": "Possible",
+      "cls": "medium",
+      "rank": 2
+    },
+    "price": {
+      "value": 3199,
+      "prefix": "",
+      "note": ""
+    },
+    "photos": {
+      "folded": "assets/vello-rocky-folded.png",
+      "unfolded": "assets/vello-rocky-unfolded.png"
+    },
+    "photoNote": "",
+    "notes": "Titanium frame, hydraulic discs, and rear magnetic suspension are strong points. It is expensive, and variant stock and US delivery remain unresolved.",
+    "suspension": "Rear",
+    "source": "https://vello.bike/en/products/vello-rocky",
+    "provisional": false,
+    "recommendation": "premium titanium pick",
+    "pros": "The titanium frame, hydraulic discs, and rear magnetic suspension are strong points.",
+    "cons": "It is expensive, and variant stock and US delivery remain unresolved.",
+    "derived": {
+      "volumeL": 130.587,
+      "weightLb": 24.03038657762,
+      "imperial": {
+        "dims": "31.1 x 11.4 x 22.4 in",
+        "volume": "4.61 cu.ft",
+        "weight": "24.0 lb"
+      },
+      "metric": {
+        "dims": "79.0 x 29.0 x 57.0 cm",
+        "volume": "130.6 L",
+        "weight": "10.9 kg"
+      }
+    },
+    "fitImperial": "4'11\" to 6'5\"",
+    "fitMetric": "150-195 cm"
+  },
+  {
+    "name": "VELLO Alfine Titanium",
+    "dimsCm": [
+      79.0,
+      29.0,
+      57.0
+    ],
+    "weightKg": 11.8,
+    "wheels": "20\"",
+    "wheelIn": 20,
+    "gears": "11 (internal)",
+    "brakes": "Disc",
+    "frame": "Titanium / steel",
+    "fit": "TBC",
+    "fitRank": 1,
+    "score": 3.8,
+    "status": {
+      "label": "Cut: variant",
+      "cls": "previous"
+    },
+    "shipping": {
+      "label": "Possible",
+      "cls": "medium",
+      "rank": 2
+    },
+    "price": {
+      "value": 4099,
+      "prefix": "",
+      "note": ""
+    },
+    "photos": {
+      "folded": "assets/vello-alfine-folded.png",
+      "unfolded": "assets/vello-alfine-unfolded.png"
+    },
+    "photoNote": "Rocky platform photos",
+    "notes": "Alfine 11 internal hub and rear suspension suit low-maintenance commuting. It is heavy and expensive, and fit and US delivery are unresolved.",
+    "suspension": "Rear",
+    "source": "https://chainline.ca/bike/vello-alfine-titanium",
+    "provisional": true,
+    "recommendation": "most expensive",
+    "pros": "The Alfine 11 internal hub and rear suspension suit low-maintenance commuting.",
+    "cons": "It is heavy and expensive, and fit and US delivery are unresolved.",
+    "derived": {
+      "volumeL": 130.587,
+      "weightLb": 26.014546937240002,
+      "imperial": {
+        "dims": "31.1 x 11.4 x 22.4 in",
+        "volume": "4.61 cu.ft",
+        "weight": "26.0 lb"
+      },
+      "metric": {
+        "dims": "79.0 x 29.0 x 57.0 cm",
+        "volume": "130.6 L",
+        "weight": "11.8 kg"
+      }
+    },
+    "fitImperial": "TBC",
+    "fitMetric": "TBC"
+  },
+  {
+    "name": "Lidrop H6",
+    "dimsCm": [
+      58.0,
+      61.0,
+      26.0
+    ],
+    "weightKg": 7.9,
+    "wheels": "16\"",
+    "wheelIn": 16,
+    "gears": "6-7",
+    "brakes": "Disc",
+    "frame": "Full carbon",
+    "fit": "140-190 cm",
+    "fitRank": 2,
+    "score": 5.4,
+    "status": {
+      "label": "Cut: 16\" wheels",
+      "cls": "cut"
+    },
+    "shipping": {
+      "label": "Unconfirmed",
+      "cls": "low",
+      "rank": 1
+    },
+    "price": {
+      "value": 2008,
+      "prefix": "~",
+      "note": "converted; listing says +"
+    },
+    "photos": {
+      "folded": "assets/lidrop-folded.png",
+      "unfolded": "https://liaogebike.com/cdn/shop/files/9DF1A091-E34A-4864-9DA7-3A18ED1164EB.jpg?v=1756271135&width=1946"
+    },
+    "photoNote": "",
+    "notes": "Very light full-carbon frame and small folded package are strengths. The 16-inch wheels, variant-dependent brakes, and Asia-direct US shipping are drawbacks.",
+    "suspension": "None",
+    "source": "https://lidropbike.com/en/",
+    "provisional": false,
+    "recommendation": "lightest yet",
+    "pros": "The full-carbon frame is very light, and the folded package is small.",
+    "cons": "The 16-inch wheels, variant-dependent brakes, and Asia-direct US shipping are drawbacks.",
+    "derived": {
+      "volumeL": 91.988,
+      "weightLb": 17.41651871222,
+      "imperial": {
+        "dims": "22.8 x 24.0 x 10.2 in",
+        "volume": "3.25 cu.ft",
+        "weight": "17.4 lb"
+      },
+      "metric": {
+        "dims": "58.0 x 61.0 x 26.0 cm",
+        "volume": "92.0 L",
+        "weight": "7.9 kg"
+      }
+    },
+    "fitImperial": "4'7\" to 6'3\"",
+    "fitMetric": "140-190 cm"
+  },
+  {
+    "name": "Aceoffix D10",
+    "dimsCm": [
+      66.0,
+      56.0,
+      37.0
+    ],
+    "weightKg": 8.5,
+    "wheels": "18\"",
+    "wheelIn": 18,
+    "gears": "10",
+    "brakes": "Hydraulic disc",
+    "frame": "Aluminum / carbon fork",
+    "fit": "140-185 cm",
+    "fitRank": 2,
+    "score": 6.3,
+    "status": {
+      "label": "Active",
+      "cls": "active"
+    },
+    "shipping": {
+      "label": "Unconfirmed",
+      "cls": "low",
+      "rank": 1
+    },
+    "price": {
+      "value": 1400,
+      "prefix": "~",
+      "note": "converted; no US price found"
+    },
+    "photos": {
+      "folded": "https://www.aceoffix.sg/cdn/shop/files/D10FOLDEDFRONTVIEW.webp?v=1773550824&width=1946",
+      "unfolded": "https://www.aceoffix.sg/cdn/shop/files/D10SIDEVIEWOPENUP.webp?v=1773550824&width=1946"
+    },
+    "photoNote": "",
+    "notes": "18-inch wheels and hydraulic discs make it a strong compact option. Suspension is unverified and fit is at the limit for your height. The website showed an $849 USD shipping charge, which seemed unreasonable. I contacted the vendor through the contact form but received no response, so US shipping is unconfirmed.",
+    "suspension": "TBC",
+    "source": "https://www.aceoffix.sg/products/aceoffix-d10-x-terrain-ride",
+    "provisional": false,
+    "recommendation": "great compact value",
+    "pros": "18-inch wheels, hydraulic discs, and a compact folded package make it a strong commuting option.",
+    "cons": "Suspension is unverified and fit is at the limit for your height. The website showed an $849 USD shipping charge, which seemed unreasonable. I contacted the vendor through the contact form but received no response, so US shipping is unconfirmed.",
+    "derived": {
+      "volumeL": 136.752,
+      "weightLb": 18.7392922853,
+      "imperial": {
+        "dims": "26.0 x 22.0 x 14.6 in",
+        "volume": "4.83 cu.ft",
+        "weight": "18.7 lb"
+      },
+      "metric": {
+        "dims": "66.0 x 56.0 x 37.0 cm",
+        "volume": "136.8 L",
+        "weight": "8.5 kg"
+      }
+    },
+    "fitImperial": "4'7\" to 6'1\"",
+    "fitMetric": "140-185 cm"
+  },
+  {
+    "name": "BEKY Skyline Adventure 18\"",
+    "dimsCm": [
+      67.0,
+      67.0,
+      36.0
+    ],
+    "weightKg": 10.7,
+    "wheels": "18\"",
+    "wheelIn": 18,
+    "gears": "7",
+    "brakes": "Disc",
+    "frame": "4130 steel / carbon fork",
+    "fit": "140-195 cm",
+    "fitRank": 3,
+    "score": 6.0,
+    "status": {
+      "label": "Active",
+      "cls": "active"
+    },
+    "shipping": {
+      "label": "Unconfirmed",
+      "cls": "low",
+      "rank": 1
+    },
+    "price": {
+      "value": 1076,
+      "prefix": "",
+      "note": ""
+    },
+    "photos": {
+      "folded": "assets/bek-skyline-folded.png",
+      "unfolded": "https://34478790.s21i.faiusr.com/2/ABUIABACGAAgk-XG1gYo3M_M1AIwpSs4kR4.jpg"
+    },
+    "photoNote": "",
+    "notes": "Wide tires and a steel frame suit rough roads, and the price is competitive. It has no suspension, and US shipping is unconfirmed through the Australian dealer.",
+    "suspension": "None",
+    "source": "https://www.bekycycles.com/pd.jsp?id=10",
+    "provisional": false,
+    "recommendation": "great value",
+    "pros": "Wide tires and a steel frame suit rough roads, and the price is competitive.",
+    "cons": "It has no suspension, and US shipping is unconfirmed through the Australian dealer.",
+    "derived": {
+      "volumeL": 161.604,
+      "weightLb": 23.58946205326,
+      "imperial": {
+        "dims": "26.4 x 26.4 x 14.2 in",
+        "volume": "5.71 cu.ft",
+        "weight": "23.6 lb"
+      },
+      "metric": {
+        "dims": "67.0 x 67.0 x 36.0 cm",
+        "volume": "161.6 L",
+        "weight": "10.7 kg"
+      }
+    },
+    "fitImperial": "4'7\" to 6'5\"",
+    "fitMetric": "140-195 cm"
+  },
+  {
+    "name": "KABON Model S",
+    "dimsCm": [
+      75.0,
+      37.0,
+      66.0
+    ],
+    "weightKg": 9.4,
+    "wheels": "20\"",
+    "wheelIn": 20,
+    "gears": "9",
+    "brakes": "Hydraulic disc",
+    "frame": "T800 carbon frame + fork",
+    "fit": "145-185 cm",
+    "fitRank": 2,
+    "score": 4.6,
+    "status": {
+      "label": "Active",
+      "cls": "conflict"
+    },
+    "shipping": {
+      "label": "Easy",
+      "cls": "high",
+      "rank": 3
+    },
+    "price": {
+      "value": 1299,
+      "prefix": "",
+      "note": ""
+    },
+    "photos": {
+      "folded": "assets/kabon-folded.png",
+      "unfolded": "assets/kabon-unfolded.png"
+    },
+    "photoNote": "",
+    "notes": "Carbon frame and hydraulic discs are strengths, and Amazon makes ordering easy. Rim code varies between 406 and 451, and the bike ships from abroad after ordering.",
+    "suspension": "None",
+    "source": "https://www.amazon.com/KABON-Folding-Compact-Commuters-Foldable/dp/B099WJ26BK",
+    "provisional": false,
+    "recommendation": "great carbon value",
+    "pros": "The carbon frame and hydraulic discs are strengths, and Amazon makes ordering easy.",
+    "cons": "Rim code varies between 406 and 451, and the bike ships from abroad after ordering.",
+    "derived": {
+      "volumeL": 183.15,
+      "weightLb": 20.723452644920002,
+      "imperial": {
+        "dims": "29.5 x 14.6 x 26.0 in",
+        "volume": "6.47 cu.ft",
+        "weight": "20.7 lb"
+      },
+      "metric": {
+        "dims": "75.0 x 37.0 x 66.0 cm",
+        "volume": "183.2 L",
+        "weight": "9.4 kg"
+      }
+    },
+    "fitImperial": "4'9\" to 6'1\"",
+    "fitMetric": "145-185 cm"
+  },
+  {
+    "name": "Bike Friday Diamond Llama",
+    "dimsCm": [
+      81.28,
+      60.96,
+      30.48
+    ],
+    "weightKg": 11.57,
+    "wheels": "20\"",
+    "wheelIn": 20,
+    "gears": "9/18",
+    "brakes": "Disc or V-brake",
+    "frame": "Steel expedition frame",
+    "fit": "up to 6'6\"",
+    "fitRank": 3,
+    "score": 3.8,
+    "status": {
+      "label": "Active",
+      "cls": "active"
+    },
+    "shipping": {
+      "label": "Possible",
+      "cls": "medium",
+      "rank": 2
+    },
+    "price": {
+      "value": 2500,
+      "prefix": "from ",
+      "note": ""
+    },
+    "photos": {
+      "folded": "assets/diamond-folded.jpg",
+      "unfolded": "assets/diamond-unfolded.jpg"
+    },
+    "photoNote": "",
+    "notes": "Custom fit and wide tire clearance make it excellent for tall riders and rough roads. It is heavy, expensive, and has a long custom build time.",
+    "suspension": "None",
+    "source": "https://bikefriday.com/product/bike-friday-diamond-llama-folding-bike/",
+    "provisional": false,
+    "recommendation": "best custom fit",
+    "pros": "Custom fit and wide tire clearance make it excellent for tall riders and rough roads.",
+    "cons": "It is heavy, expensive, and has a long custom build time.",
+    "derived": {
+      "volumeL": 151.023181824,
+      "weightLb": 25.507483734226,
+      "imperial": {
+        "dims": "32.0 x 24.0 x 12.0 in",
+        "volume": "5.33 cu.ft",
+        "weight": "25.5 lb"
+      },
+      "metric": {
+        "dims": "81.3 x 61.0 x 30.5 cm",
+        "volume": "151.0 L",
+        "weight": "11.6 kg"
+      }
+    },
+    "fitImperial": "up to 6'6\"",
+    "fitMetric": "up to 198 cm"
+  },
+  {
+    "name": "Dahon Lunden D7",
+    "dimsCm": [
+      66.04,
+      36.068,
+      65.024
+    ],
+    "weightKg": 12.2,
+    "wheels": "16\"",
+    "wheelIn": 16,
+    "gears": "7",
+    "brakes": "Caliper",
+    "frame": "CR-MO",
+    "fit": "145-190 cm",
+    "fitRank": 3,
+    "score": 4.2,
+    "status": {
+      "label": "Cut: 16\" wheels",
+      "cls": "cut"
+    },
+    "shipping": {
+      "label": "Easy",
+      "cls": "high",
+      "rank": 3
+    },
+    "price": {
+      "value": 1399,
+      "prefix": "",
+      "note": ""
+    },
+    "photos": {
+      "folded": "https://usa.dahon.com/cdn/shop/files/1-31.jpg?v=1776690834&width=1420",
+      "unfolded": "https://usa.dahon.com/cdn/shop/files/1-26.jpg?v=1776690834&width=1420"
+    },
+    "photoNote": "",
+    "notes": "US official store shipping is straightforward. The 16-inch wheels, caliper brakes, and lack of suspension are disadvantages for your needs.",
+    "suspension": "None",
+    "source": "https://usa.dahon.com/products/lunden-16",
+    "provisional": false,
+    "recommendation": "simple US option",
+    "pros": "US official store shipping is straightforward.",
+    "cons": "The 16-inch wheels, caliper brakes, and lack of suspension are disadvantages for your needs.",
+    "derived": {
+      "volumeL": 154.88266313728002,
+      "weightLb": 26.896395985959998,
+      "imperial": {
+        "dims": "26.0 x 14.2 x 25.6 in",
+        "volume": "5.47 cu.ft",
+        "weight": "26.9 lb"
+      },
+      "metric": {
+        "dims": "66.0 x 36.1 x 65.0 cm",
+        "volume": "154.9 L",
+        "weight": "12.2 kg"
+      }
+    },
+    "fitImperial": "4'9\" to 6'3\"",
+    "fitMetric": "145-190 cm"
+  },
+  {
+    "name": "Birdy City",
+    "dimsCm": [
+      80.0,
+      62.0,
+      34.0
+    ],
+    "weightKg": 10.9,
+    "wheels": "18\"",
+    "wheelIn": 18,
+    "gears": "9",
+    "brakes": "Disc",
+    "frame": "Aluminum / Birdy folding fork",
+    "fit": "TBC",
+    "fitRank": 2,
+    "score": 3.6,
+    "status": {
+      "label": "Cut: not shortlisted",
+      "cls": "previous"
+    },
+    "shipping": {
+      "label": "Unconfirmed",
+      "cls": "low",
+      "rank": 1
+    },
+    "price": {
+      "value": 2350,
+      "prefix": "~",
+      "note": "converted; no US price found"
+    },
+    "photos": {
+      "folded": "https://www.birdybicycle.com/cdn/shop/files/Birdy_City_Folded_2048x.png?v=1727233908",
+      "unfolded": "https://www.birdybicycle.com/cdn/shop/files/Birdy_City_Unfolded_2048x.png?v=1727233908"
+    },
+    "photoNote": "",
+    "notes": "Front and rear suspension give it a comfortable ride. Fold dimensions are only a platform estimate, fit is at the limit, and US shipping is unconfirmed.",
+    "suspension": "Both",
+    "source": "https://www.birdybicycle.com/products/birdy-city-9-speed-performance-foldable-bike",
+    "provisional": true,
+    "recommendation": "smooth ride pick",
+    "pros": "Front and rear suspension give it a comfortable ride.",
+    "cons": "Fold dimensions are only a platform estimate, fit is at the limit, and US shipping is unconfirmed.",
+    "derived": {
+      "volumeL": 168.64,
+      "weightLb": 24.03038657762,
+      "imperial": {
+        "dims": "31.5 x 24.4 x 13.4 in",
+        "volume": "5.96 cu.ft",
+        "weight": "24.0 lb"
+      },
+      "metric": {
+        "dims": "80.0 x 62.0 x 34.0 cm",
+        "volume": "168.6 L",
+        "weight": "10.9 kg"
+      }
+    },
+    "fitImperial": "TBC",
+    "fitMetric": "TBC"
+  },
+  {
+    "name": "ZiZZO Liberte Plus",
+    "dimsCm": [
+      78.74,
+      35.56,
+      68.58
+    ],
+    "weightKg": 11.8,
+    "wheels": "20\"",
+    "wheelIn": 20,
+    "gears": "8",
+    "brakes": "V-brake",
+    "frame": "LX 6066 aluminum",
+    "fit": "4'8\" to 6'3\"",
+    "fitRank": 3,
+    "score": 4.7,
+    "status": {
+      "label": "Active",
+      "cls": "active"
+    },
+    "shipping": {
+      "label": "Easy",
+      "cls": "high",
+      "rank": 3
+    },
+    "price": {
+      "value": 722.99,
+      "prefix": "",
+      "note": ""
+    },
+    "photos": {
+      "folded": "https://zizzo.bike/cdn/shop/files/LANG5650.jpg?v=1775101388&width=800",
+      "unfolded": "https://zizzo.bike/cdn/shop/files/LANG5696.jpg?v=1775156996&width=800"
+    },
+    "photoNote": "",
+    "notes": "Rigid frame and low price are strengths. It is heavier and larger folded than the smaller-wheel options, and listings vary on weight and folded dimensions. Listed on Amazon.",
+    "suspension": "None",
+    "source": "https://zizzo.bike/products/zizzo-folding-bike-liberte?variant=14560812138538",
+    "provisional": false,
+    "recommendation": "great budget value",
+    "pros": "The rigid frame, low price, and Amazon listing are strengths.",
+    "cons": "It is heavier and larger folded than the smaller-wheel options, and listings vary on weight and folded dimensions.",
+    "derived": {
+      "volumeL": 192.023615952,
+      "weightLb": 26.014546937240002,
+      "imperial": {
+        "dims": "31.0 x 14.0 x 27.0 in",
+        "volume": "6.78 cu.ft",
+        "weight": "26.0 lb"
+      },
+      "metric": {
+        "dims": "78.7 x 35.6 x 68.6 cm",
+        "volume": "192.0 L",
+        "weight": "11.8 kg"
+      }
+    },
+    "fitImperial": "4'8\" to 6'3\"",
+    "fitMetric": "142-191 cm"
+  },
+  {
+    "name": "Dahon Mu EX",
+    "dimsCm": [
+      81.0,
+      38.0,
+      67.0
+    ],
+    "weightKg": 12.2,
+    "wheels": "20\"",
+    "wheelIn": 20,
+    "gears": "10",
+    "brakes": "Hydraulic disc",
+    "frame": "Aluminum",
+    "fit": "145-190 cm",
+    "fitRank": 3,
+    "score": 3.2,
+    "status": {
+      "label": "Cut: volume",
+      "cls": "cut"
+    },
+    "shipping": {
+      "label": "Easy",
+      "cls": "high",
+      "rank": 3
+    },
+    "price": {
+      "value": 1299,
+      "prefix": "",
+      "note": ""
+    },
+    "photos": {
+      "folded": "https://usa.dahon.com/cdn/shop/files/MuEXFolded.png?v=1777256944&width=1080",
+      "unfolded": "https://usa.dahon.com/cdn/shop/files/MuEXUnfold.png?v=1777256944&width=1080"
+    },
+    "photoNote": "",
+    "notes": "US official store shipping is straightforward and hydraulic discs are a strength. The large folded package, heavy weight, and lack of suspension are drawbacks.",
+    "suspension": "None",
+    "source": "https://usa.dahon.com/products/mu-ex",
+    "provisional": false,
+    "recommendation": "US store value",
+    "pros": "US official store shipping is straightforward, and hydraulic discs are a strength.",
+    "cons": "The large folded package, heavy weight, and lack of suspension are drawbacks.",
+    "derived": {
+      "volumeL": 206.226,
+      "weightLb": 26.896395985959998,
+      "imperial": {
+        "dims": "31.9 x 15.0 x 26.4 in",
+        "volume": "7.28 cu.ft",
+        "weight": "26.9 lb"
+      },
+      "metric": {
+        "dims": "81.0 x 38.0 x 67.0 cm",
+        "volume": "206.2 L",
+        "weight": "12.2 kg"
+      }
+    },
+    "fitImperial": "4'9\" to 6'3\"",
+    "fitMetric": "145-190 cm"
+  },
+  {
+    "name": "iruka C",
+    "dimsCm": null,
+    "volumeL": 131.0,
+    "weightKg": 12.1,
+    "wheels": "18\"",
+    "wheelIn": 18,
+    "gears": "5 (internal)",
+    "brakes": "TBC",
+    "frame": "Single-arm left fork / aluminum",
+    "fit": "TBC",
+    "fitRank": 0,
+    "score": 3.0,
+    "status": {
+      "label": "Cut: fit",
+      "cls": "cut"
+    },
+    "shipping": {
+      "label": "Unconfirmed",
+      "cls": "low",
+      "rank": 1
+    },
+    "price": {
+      "value": 1599,
+      "prefix": "",
+      "note": ""
+    },
+    "photos": {
+      "folded": "assets/iruka-c-folded.png",
+      "unfolded": "assets/iruka-c-unfolded.png"
+    },
+    "photoNote": "Folded photo supplied; unfolded photo from official iruka C gallery.",
+    "notes": "Single-fork design and rear elastomer suspension are interesting strengths. The 5-speed internal hub limits gearing, fit is snug, and US shipping is unconfirmed.",
+    "suspension": "Rear",
+    "source": "https://www.iruka.tokyo/products/iruka-c",
+    "provisional": true,
+    "recommendation": "unique design pick",
+    "pros": "The single-fork design and rear elastomer suspension are interesting strengths.",
+    "cons": "The 5-speed internal hub limits gearing, fit is snug, and US shipping is unconfirmed.",
+    "derived": {
+      "volumeL": 131.0,
+      "weightLb": 26.67593372378,
+      "imperial": {
+        "dims": "TBC",
+        "volume": "4.63 cu.ft",
+        "weight": "26.7 lb"
+      },
+      "metric": {
+        "dims": "TBC",
+        "volume": "131.0 L",
+        "weight": "12.1 kg"
+      }
+    },
+    "fitImperial": "TBC",
+    "fitMetric": "TBC"
+  },
+  {
+    "name": "Tetra",
+    "dimsCm": null,
+    "volumeL": 181.0,
+    "weightKg": 13.0,
+    "wheels": "20\"",
+    "wheelIn": 20,
+    "gears": "9",
+    "brakes": "Disc",
+    "frame": "Chrome-moly space frame / aluminum bars",
+    "fit": "155-198 cm",
+    "fitRank": 3,
+    "score": 2.0,
+    "status": {
+      "label": "Cut: volume",
+      "cls": "cut"
+    },
+    "shipping": {
+      "label": "Unconfirmed",
+      "cls": "low",
+      "rank": 1
+    },
+    "price": {
+      "value": 3990,
+      "prefix": "planned ",
+      "note": ""
+    },
+    "photos": {
+      "folded": "https://newatlas-brightspot.s3.ap-southeast-2.amazonaws.com/48/02/57df3fe84959a9d0cd5cc203362a/the-tetra-folds-into-a-compact-shape-and-can-easily-be-rolled-along-on-its-two-additional-wheels.jpg",
+      "unfolded": "https://newatlas-brightspot.s3.ap-southeast-2.amazonaws.com/78/aa/77f06f6d40ea83c430160df1786a/with-its-industrial-vibe-and-tubular-frame-the-tetra-looks-unlike-any-other-folding-bike-on-the-market.jpg"
+    },
+    "photoNote": "",
+    "notes": "Rear hydraulic suspension and a wide fit range are strengths. Fold dimensions are incomplete, weight is high, and no US shipping information was found.",
+    "suspension": "Rear",
+    "source": "https://www.kickstarter.com/projects/1732757637/tetra-a-tubular-space-frame-folding-bike",
+    "provisional": true,
+    "recommendation": "niche design pick",
+    "pros": "Rear hydraulic suspension and a wide fit range are strengths.",
+    "cons": "Fold dimensions are incomplete, weight is high, and US shipping is unconfirmed.",
+    "derived": {
+      "volumeL": 181.0,
+      "weightLb": 28.6600940834,
+      "imperial": {
+        "dims": "TBC",
+        "volume": "6.39 cu.ft",
+        "weight": "28.7 lb"
+      },
+      "metric": {
+        "dims": "TBC",
+        "volume": "181.0 L",
+        "weight": "13.0 kg"
+      }
+    },
+    "fitImperial": "5'1\" to 6'6\"",
+    "fitMetric": "155-198 cm"
+  },
+  {
+    "name": "Java Neo 3 20\" 406AL",
+    "dimsCm": [
+      72.0,
+      34.0,
+      62.0
+    ],
+    "weightKg": 10.4,
+    "wheels": "20\"",
+    "wheelIn": 20,
+    "gears": "9",
+    "brakes": "Hydraulic disc",
+    "frame": "Aluminum / carbon fork",
+    "fit": "135-185 cm",
+    "fitRank": 2,
+    "score": 5.8,
+    "status": {
+      "label": "Active",
+      "cls": "conflict"
+    },
+    "shipping": {
+      "label": "Unconfirmed",
+      "cls": "low",
+      "rank": 1
+    },
+    "price": {
+      "value": 640,
+      "prefix": "~",
+      "note": "converted; exact USD TBC"
+    },
+    "photos": {
+      "folded": "assets/java-neo-406al-folded.png",
+      "unfolded": "https://javabikenorthamerica.com/cdn/shop/files/2026-04-25_9.57.52.png?v=1777175877&width=1420"
+    },
+    "photoNote": "Folded photo supplied; unfolded Java Neo platform photo.",
+    "notes": "Rear suspension and hydraulic discs are strengths. Fit is at the limit for your height, the USD price is approximate, and California checkout was refused.",
+    "suspension": "Rear",
+    "source": "https://javabikenorthamerica.com/products/neo-406alf",
+    "provisional": false,
+    "recommendation": "great value",
+    "pros": "Rear suspension and hydraulic discs are strengths, and the approximate price is low.",
+    "cons": "Fit is at the limit for your height, the USD price is approximate, and checkout to the US was refused.",
+    "derived": {
+      "volumeL": 151.776,
+      "weightLb": 22.92807526672,
+      "imperial": {
+        "dims": "28.3 x 13.4 x 24.4 in",
+        "volume": "5.36 cu.ft",
+        "weight": "22.9 lb"
+      },
+      "metric": {
+        "dims": "72.0 x 34.0 x 62.0 cm",
+        "volume": "151.8 L",
+        "weight": "10.4 kg"
+      }
+    },
+    "fitImperial": "4'5\" to 6'1\"",
+    "fitMetric": "135-185 cm"
+  },
+  {
+    "name": "Java NEO 406CB 12S",
+    "dimsCm": [
+      72.0,
+      34.0,
+      62.0
+    ],
+    "weightKg": 8.5,
+    "wheels": "20\"",
+    "wheelIn": 20,
+    "gears": "12 (electric)",
+    "brakes": "Hydraulic disc",
+    "frame": "Carbon frame + fork",
+    "fit": "135-185 cm",
+    "fitRank": 2,
+    "score": 5.9,
+    "status": {
+      "label": "Pre-order; CA blocked",
+      "cls": "conflict"
+    },
+    "shipping": {
+      "label": "Unconfirmed",
+      "cls": "low",
+      "rank": 1
+    },
+    "price": {
+      "value": 1387,
+      "prefix": "",
+      "note": "US price confirmed in browser."
+    },
+    "photos": {
+      "folded": "assets/java-neo-406cb-folded.png",
+      "unfolded": "assets/java-neo-406cb-unfolded.jpg"
+    },
+    "photoNote": "Orange unfolded photo; folded photo supplied.",
+    "notes": "Light weight, hydraulic discs, and rear suspension are strengths. Fit and folded dimensions come from the Neo 3 platform, and California checkout was refused.",
+    "suspension": "Rear",
+    "source": "https://javabikenorthamerica.com/products/neo-406cb-12s-20",
+    "provisional": false,
+    "recommendation": "light electric shift value",
+    "pros": "Light weight, hydraulic discs, and rear suspension are strengths.",
+    "cons": "Fit and folded dimensions come from the Neo 3 platform, and checkout to the US was refused.",
+    "derived": {
+      "volumeL": 151.776,
+      "weightLb": 18.7392922853,
+      "imperial": {
+        "dims": "28.3 x 13.4 x 24.4 in",
+        "volume": "5.36 cu.ft",
+        "weight": "18.7 lb"
+      },
+      "metric": {
+        "dims": "72.0 x 34.0 x 62.0 cm",
+        "volume": "151.8 L",
+        "weight": "8.5 kg"
+      }
+    },
+    "fitImperial": "4'5\" to 6'1\"",
+    "fitMetric": "135-185 cm"
+  },
+  {
+    "name": "Volck Zeolite",
+    "dimsCm": [
+      80.0,
+      64.0,
+      40.0
+    ],
+    "weightKg": 10.0,
+    "wheels": "20\"",
+    "wheelIn": 20,
+    "gears": "9",
+    "brakes": "Hydraulic disc",
+    "frame": "Carbon frame + fork",
+    "fit": "TBC",
+    "fitRank": 1,
+    "score": 3.3,
+    "status": {
+      "label": "Active",
+      "cls": "conflict"
+    },
+    "shipping": {
+      "label": "Unconfirmed",
+      "cls": "low",
+      "rank": 1
+    },
+    "price": {
+      "value": 1099,
+      "prefix": "",
+      "note": ""
+    },
+    "photos": {
+      "folded": "https://www.minimotors-nyc.com/cdn/shop/files/IMG_3234_1024x1024.jpg?v=1704921732",
+      "unfolded": "https://www.minimotors-nyc.com/cdn/shop/files/IMG_3229_2048x.jpg?v=1704921732"
+    },
+    "photoNote": "",
+    "notes": "Carbon frame and hydraulic discs are strengths. Fit sources conflict, suspension is unverified, and US shipping is unconfirmed.",
+    "suspension": "TBC",
+    "source": "https://www.minimotors-nyc.com/products/volck-zeolite-carbon-fiber-foldable-bike",
+    "provisional": false,
+    "recommendation": "carbon value option",
+    "pros": "The carbon frame and hydraulic discs are strengths.",
+    "cons": "Fit sources conflict, suspension is unverified, and US shipping is unconfirmed.",
+    "derived": {
+      "volumeL": 204.8,
+      "weightLb": 22.046226218,
+      "imperial": {
+        "dims": "31.5 x 25.2 x 15.7 in",
+        "volume": "7.23 cu.ft",
+        "weight": "22.0 lb"
+      },
+      "metric": {
+        "dims": "80.0 x 64.0 x 40.0 cm",
+        "volume": "204.8 L",
+        "weight": "10.0 kg"
+      }
+    },
+    "fitImperial": "TBC",
+    "fitMetric": "TBC"
+  },
+  {
+    "name": "Birdy UD20 Special Silver",
+    "dimsCm": [
+      80.0,
+      62.0,
+      34.0
+    ],
+    "weightKg": 11.0,
+    "wheels": "18\"",
+    "wheelIn": 18,
+    "gears": "11",
+    "brakes": "Semi-hydraulic disc",
+    "frame": "Aluminum 7005 / U Design suspension fork",
+    "fit": "145-185 cm",
+    "fitRank": 2,
+    "score": 2.9,
+    "status": {
+      "label": "Conflict: wheel size",
+      "cls": "conflict"
+    },
+    "shipping": {
+      "label": "Unconfirmed",
+      "cls": "low",
+      "rank": 1
+    },
+    "price": {
+      "value": 3475,
+      "prefix": "~",
+      "note": "converted from SGD"
+    },
+    "photos": {
+      "folded": "https://www.pacific-cycles.com/storage/architecture/product~126/product~132/product~135/ud20B.webp",
+      "unfolded": "https://www.pacific-cycles.com/storage/architecture/product~126/product~132/product~135/ud20A.webp"
+    },
+    "photoNote": "",
+    "notes": "U Design front and rear suspension and semi-hydraulic discs are strengths. The 355 mm rim code conflicts with 20-inch marketing, and US shipping is unconfirmed.",
+    "suspension": "Both",
+    "source": "https://www.pacific-cycles.com/en/birdy-ud20",
+    "provisional": false,
+    "recommendation": "premium ride option",
+    "pros": "U Design front and rear suspension and semi-hydraulic discs are strengths.",
+    "cons": "The 355 mm rim code conflicts with 20-inch marketing, and US shipping is unconfirmed.",
+    "derived": {
+      "volumeL": 168.64,
+      "weightLb": 24.2508488398,
+      "imperial": {
+        "dims": "31.5 x 24.4 x 13.4 in",
+        "volume": "5.96 cu.ft",
+        "weight": "24.3 lb"
+      },
+      "metric": {
+        "dims": "80.0 x 62.0 x 34.0 cm",
+        "volume": "168.6 L",
+        "weight": "11.0 kg"
+      }
+    },
+    "fitImperial": "4'9\" to 6'1\"",
+    "fitMetric": "145-185 cm"
+  },
+  {
+    "name": "Funxtron F-16 Performance",
+    "dimsCm": [
+      61.0,
+      60.5,
+      31.5
+    ],
+    "weightKg": 9.7,
+    "wheels": "16\"",
+    "wheelIn": 16,
+    "gears": "10",
+    "brakes": "Hydraulic disc",
+    "frame": "T800 carbon rear fork / aluminum frame",
+    "fit": "135-185 cm",
+    "fitRank": 1,
+    "score": 6.2,
+    "status": {
+      "label": "Active; specs conflict",
+      "cls": "conflict"
+    },
+    "shipping": {
+      "label": "Unconfirmed",
+      "cls": "low",
+      "rank": 1
+    },
+    "price": {
+      "value": 1212.66,
+      "prefix": "",
+      "note": "Price from Anjoy USD."
+    },
+    "photos": {
+      "folded": "https://thebikeatrium.com/cdn/shop/files/funxtron-f16-baicycle-trifold-folded.webp?v=1793517858&width=1080",
+      "unfolded": "https://thebikeatrium.com/cdn/shop/files/funxtron-f16-baicycle-folding-bike-unfolded.webp?v=1793517858&width=1080"
+    },
+    "photoNote": "",
+    "notes": "Front and rear suspension and hydraulic discs are strengths. Fold dimensions and weight conflict across sources, fit is unconfirmed, and US shipping is unconfirmed with Anjoy shown sold out.",
+    "suspension": "Both",
+    "source": "https://www.anjoycycle.com/products/funxtron-f-16-performance-full-suspension-folding-bike",
+    "provisional": false,
+    "recommendation": "full suspension value",
+    "pros": "Front and rear suspension, hydraulic discs, and a compact folded package give it strong rough-road potential.",
+    "cons": "Fold dimensions and weight conflict across sources, and fit is unconfirmed. US shipping is unconfirmed, with Anjoy shown sold out.",
+    "derived": {
+      "volumeL": 116.25075,
+      "weightLb": 21.384839431459998,
+      "imperial": {
+        "dims": "24.0 x 23.8 x 12.4 in",
+        "volume": "4.11 cu.ft",
+        "weight": "21.4 lb"
+      },
+      "metric": {
+        "dims": "61.0 x 60.5 x 31.5 cm",
+        "volume": "116.3 L",
+        "weight": "9.7 kg"
+      }
+    },
+    "fitImperial": "4'5\" to 6'1\"",
+    "fitMetric": "135-185 cm"
+  },
+  {
+    "name": "Java Neo 3 16\" 349 (Liaoge Sora 9s)",
+    "dimsCm": null,
+    "volumeL": null,
+    "weightKg": null,
+    "wheels": "16\"",
+    "wheelIn": 16,
+    "gears": "9",
+    "brakes": "TBC",
+    "frame": "TBC",
+    "fit": "TBC",
+    "fitRank": 1,
+    "score": 4.0,
+    "status": {
+      "label": "Cut: 16\" wheels",
+      "cls": "cut"
+    },
+    "shipping": {
+      "label": "Unconfirmed",
+      "cls": "low",
+      "rank": 1
+    },
+    "price": {
+      "value": null,
+      "prefix": "",
+      "note": "TBC"
+    },
+    "photos": {
+      "folded": "assets/java-neo-16-folded.png",
+      "unfolded": "assets/java-neo-16-unfolded.png"
+    },
+    "photoNote": "Folded and unfolded photos supplied.",
+    "notes": "Platform rear suspension is a possible strength, but exact variant specifications are TBC and US shipping is unconfirmed.",
+    "suspension": "TBC",
+    "source": "https://liaogebike.com/products/java-neo-9s-aluminium-trifold-bike-shimano-sora-9speed-hydraulic-disc-brake",
+    "provisional": true,
+    "recommendation": "compact platform pick",
+    "pros": "Platform rear suspension is a possible strength.",
+    "cons": "Exact variant specifications are TBC, and US shipping is unconfirmed.",
+    "derived": {
+      "volumeL": null,
+      "weightLb": null,
+      "imperial": {
+        "dims": "TBC",
+        "volume": "TBC",
+        "weight": "TBC"
+      },
+      "metric": {
+        "dims": "TBC",
+        "volume": "TBC",
+        "weight": "TBC"
+      }
+    },
+    "fitImperial": "TBC",
+    "fitMetric": "TBC"
+  }
+];
+let unit = 'imperial';
+let sortKey = 'score';
+let sortDir = -1;
+
+function esc(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function photoBox(url, label, note) {
+  const title = note ? ' title="' + esc(note) + '"' : '';
+  if (url) {
+    return '<div class="photo-box lightbox-trigger" data-src="' + esc(url) + '" data-label="' + esc(label) + '" tabindex="0" role="button" aria-label="Open large ' + esc(label) + ' image"' + title + '>' +
+      '<img src="' + esc(url) + '" alt="' + esc(label) + '" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'">' +
+      '<div class="photo-placeholder" style="display:none">TBC</div>' +
+      '<div class="photo-label">' + esc(label) + '</div></div>';
+  }
+  return '<div class="photo-box"><div class="photo-placeholder">TBC</div><div class="photo-label">' + esc(label) + '</div></div>';
+}
+
+function photoCell(bike) {
+  return '<div class="photos">' +
+    photoBox(bike.photos.folded, 'Folded', '') +
+    photoBox(bike.photos.unfolded, 'Unfolded', '') +
+    '</div>';
+}
+
+function priceCell(bike) {
+  if (bike.price.value === null) return 'TBC';
+  const prefix = esc(bike.price.prefix || '');
+  const value = bike.price.value.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  return prefix + '$' + value + ' <span class="muted">USD</span>';
+}
+
+
+function rowHtml(bike) {
+  const derived = bike.derived[unit];
+  const score = bike.score === null ? '<span class="muted">n/r</span>' : bike.score.toFixed(1) + (bike.provisional ? '<span class="muted">*</span>' : '');
+  const recommendation = bike.recommendation ? '<div class="note-recommendation">' + esc(bike.recommendation) + '</div>' : '';
+  const prosNote = bike.pros ? '<div class="row-note"><strong>Pros:</strong> ' + esc(bike.pros) + '</div>' : '';
+  const consNote = bike.cons ? '<div class="row-note"><strong>Cons:</strong> ' + esc(bike.cons) + '</div>' : '';
+  return '<tr>' +
+    '<td>' + score + '</td>' +
+    '<td class="bike-name">' + (bike.source ? '<a href="' + esc(bike.source) + '" target="_blank" rel="noopener noreferrer" title="Open source page">' + esc(bike.name) + '</a>' : esc(bike.name)) + '</td>' +
+    '<td>' + photoCell(bike) + '</td>' +
+    '<td>' + esc(derived.weight) + '</td>' +
+    '<td><div class="dimensions">' + esc(derived.dims) + '</div><div class="volume">' + esc(derived.volume) + '</div></td>' +
+    '<td>' + esc(bike.wheels) + '</td>' +
+    '<td>' + esc(bike.gears) + '</td>' +
+    '<td>' + esc(bike.brakes) + '</td>' +
+    '<td>' + esc(bike.suspension) + '</td>' +
+    '<td>' + esc(bike.frame) + '</td>' +
+    '<td>' + esc(unit === 'imperial' ? bike.fitImperial : bike.fitMetric) + '</td>' +
+    '<td><span class="shipping-' + bike.shipping.cls + '">' + esc(bike.shipping.label) + '</span></td>' +
+    '<td>' + recommendation + prosNote + consNote + '</td>' +
+    '<td>' + priceCell(bike) + '</td>' +
+    '</tr>';
+}
+
+function cardHtml(bike) {
+  const derived = bike.derived[unit];
+  const score = bike.score === null ? '<span class="muted">n/r</span>' : bike.score.toFixed(1) + (bike.provisional ? '<span class="muted">*</span>' : '');
+  const recommendation = bike.recommendation ? '<div class="note-recommendation">' + esc(bike.recommendation) + '</div>' : '';
+  const prosNote = bike.pros ? '<div class="row-note"><strong>Pros:</strong> ' + esc(bike.pros) + '</div>' : '';
+  const consNote = bike.cons ? '<div class="row-note"><strong>Cons:</strong> ' + esc(bike.cons) + '</div>' : '';
+  const name = bike.source ? '<a href="' + esc(bike.source) + '" target="_blank" rel="noopener noreferrer" title="Open source page">' + esc(bike.name) + '</a>' : esc(bike.name);
+  return '<article class="bike-card">' +
+    '<div class="card-top">' +
+      '<div class="card-title"><span class="card-score">Score ' + score + '</span><h3>' + name + '</h3></div>' +
+      '<div class="card-price">' + priceCell(bike) + '</div>' +
+    '</div>' +
+    '<div class="card-photos">' + photoCell(bike) + '</div>' +
+    recommendation + prosNote + consNote +
+    '<dl class="card-specs">' +
+      '<div><dt>Weight</dt><dd>' + esc(derived.weight) + '</dd></div>' +
+      '<div><dt>Folded Size</dt><dd>' + esc(derived.dims) + '<br>' + esc(derived.volume) + '</dd></div>' +
+      '<div><dt>Wheels</dt><dd>' + esc(bike.wheels) + '</dd></div>' +
+      '<div><dt>Gears</dt><dd>' + esc(bike.gears) + '</dd></div>' +
+      '<div><dt>Brakes</dt><dd>' + esc(bike.brakes) + '</dd></div>' +
+      '<div><dt>Suspension</dt><dd>' + esc(bike.suspension) + '</dd></div>' +
+      '<div><dt>Frame</dt><dd>' + esc(bike.frame) + '</dd></div>' +
+      '<div><dt>Fit</dt><dd>' + esc(unit === 'imperial' ? bike.fitImperial : bike.fitMetric) + '</dd></div>' +
+      '<div><dt>US Shipping</dt><dd><span class="shipping-' + bike.shipping.cls + '">' + esc(bike.shipping.label) + '</span></dd></div>' +
+    '</dl>' +
+  '</article>';
+}
+
+function getSortValue(bike, key) {
+  switch (key) {
+    case 'name': return bike.name.toLowerCase();
+    case 'volume': return bike.derived.volumeL;
+    case 'weightLb': return bike.derived.weightLb;
+    case 'wheelIn': return bike.wheelIn;
+    case 'gears': {
+      const match = String(bike.gears).match(/\d+/);
+      return match ? parseInt(match[0], 10) : null;
+    }
+    case 'brakes': return bike.brakes;
+    case 'suspension': return bike.suspension;
+    case 'frame': return bike.frame;
+    case 'fitRank': return bike.fitRank;
+    case 'score': return bike.score;
+    case 'shippingRank': return bike.shipping.rank;
+    case 'status': return bike.status.label;
+    case 'price': return bike.price.value;
+    default: return null;
+  }
+}
+
+function compare(a, b, key, dir) {
+  const av = getSortValue(a, key);
+  const bv = getSortValue(b, key);
+  const am = av === null || av === undefined;
+  const bm = bv === null || bv === undefined;
+  if (!am && !bm) {
+    let cmp;
+    if (typeof av === 'string') cmp = av.localeCompare(bv);
+    else cmp = av < bv ? -1 : av > bv ? 1 : 0;
+    if (cmp !== 0) return cmp * dir;
+  } else if (am && !bm) return 1;
+  else if (!am && bm) return -1;
+  const as = a.score === null ? -1 : a.score;
+  const bs = b.score === null ? -1 : b.score;
+  if (as !== bs) return bs - as;
+  const avol = a.derived.volumeL === null ? Infinity : a.derived.volumeL;
+  const bvol = b.derived.volumeL === null ? Infinity : b.derived.volumeL;
+  if (avol !== bvol) return avol - bvol;
+  const apr = a.price.value === null ? Infinity : a.price.value;
+  const bpr = b.price.value === null ? Infinity : b.price.value;
+  if (apr !== bpr) return apr - bpr;
+  return a.name.localeCompare(b.name);
+}
+
+function selectedValues(name) {
+  return Array.from(document.querySelectorAll('input[name="' + name + '"]:checked')).map((el) => el.value);
+}
+
+function getFilters() {
+  return {
+    wheels: selectedValues('wheels').map(Number),
+    maxWeight: Number(document.getElementById('weightFilter').value),
+    suspension: selectedValues('suspension'),
+    fit: selectedValues('fit').map(Number),
+    shipping: selectedValues('shipping')
+  };
+}
+
+function matchesFilters(bike, filters) {
+  if (!filters.wheels.includes(bike.wheelIn)) return false;
+  const weight = bike.derived.weightLb;
+  if (filters.maxWeight > 0 && (weight === null || weight > filters.maxWeight)) return false;
+  if (!filters.suspension.includes(bike.suspension)) return false;
+  if (!filters.fit.includes(bike.fitRank)) return false;
+  if (!filters.shipping.includes(bike.shipping.label)) return false;
+  return true;
+}
+
+const mobileSortOptions = [
+  { key: 'score', label: 'Score' },
+  { key: 'weightLb', label: 'Weight' },
+  { key: 'volume', label: 'Volume' },
+  { key: 'gears', label: 'Gears' },
+  { key: 'price', label: 'Price' }
+];
+const mobileSortKey = document.getElementById('mobileSortKey');
+let mobileSortUsed = false;
+mobileSortOptions.forEach((option) => {
+  const element = document.createElement('option');
+  element.value = option.key;
+  element.textContent = option.label;
+  mobileSortKey.appendChild(element);
+});
+function ensureMobileSort() {
+  if (window.innerWidth <= 900) {
+    const allowed = mobileSortOptions.some((option) => option.key === sortKey);
+    if (!allowed || (!mobileSortUsed && sortKey === 'score')) {
+      sortKey = 'weightLb';
+      sortDir = 1;
+    }
+  }
+}
+ensureMobileSort();
+mobileSortKey.value = sortKey;
+window.addEventListener('resize', () => {
+  const previousKey = sortKey;
+  ensureMobileSort();
+  if (previousKey !== sortKey) render();
+});
+
+function render() {
+  const filters = getFilters();
+  const filtered = bikes.filter((bike) => matchesFilters(bike, filters));
+  const sorted = [...filtered].sort((a, b) => compare(a, b, sortKey, sortDir));
+  document.getElementById('bikeRows').innerHTML = sorted.map(rowHtml).join('');
+  document.getElementById('mobileCards').innerHTML = sorted.map(cardHtml).join('');
+  document.getElementById('mobileSortKey').value = sortKey;
+  document.getElementById('mobileSortDir').textContent = sortDir === 1 ? 'Ascending' : 'Descending';
+  document.getElementById('filterCount').textContent = 'Showing ' + sorted.length + ' of ' + bikes.length + ' bikes';
+  document.querySelectorAll('th[data-key]').forEach((th) => {
+    th.classList.remove('sorted-asc', 'sorted-desc');
+    if (th.dataset.key === sortKey) th.classList.add(sortDir === 1 ? 'sorted-asc' : 'sorted-desc');
+  });
+  document.getElementById('unitLabel').textContent = unit === 'imperial' ? 'inches, pounds, cubic feet' : 'centimeters, kilograms, liters';
+  document.getElementById('fitHeader').textContent = unit === 'imperial' ? "Fit (6'1\")" : "Fit (185cm)";
+}
+
+const themeToggle = document.getElementById('themeToggle');
+function currentTheme() {
+  return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+}
+const sunIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>';
+const moonIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+function updateThemeToggle() {
+  const dark = currentTheme() === 'dark';
+  themeToggle.innerHTML = dark ? sunIcon : moonIcon;
+  const label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+  themeToggle.setAttribute('aria-label', label);
+  themeToggle.setAttribute('title', label);
+  themeToggle.setAttribute('aria-pressed', dark ? 'true' : 'false');
+}
+themeToggle.addEventListener('click', () => {
+  const next = currentTheme() === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try { localStorage.setItem('bike-theme', next); } catch (e) {}
+  updateThemeToggle();
+});
+updateThemeToggle();
+
+document.getElementById('rowCount').textContent = bikes.length + ' bikes';
+document.getElementById('unitToggle').addEventListener('click', () => {
+  unit = unit === 'imperial' ? 'metric' : 'imperial';
+  document.getElementById('unitToggle').textContent = unit === 'imperial' ? 'Switch to metric (cm / kg / L)' : 'Switch to imperial (in / lb / cu.ft)';
+  render();
+});
+document.querySelectorAll('th[data-key]').forEach((th) => {
+  th.addEventListener('click', () => {
+    const key = th.dataset.key;
+    if (sortKey === key) sortDir *= -1;
+    else {
+      sortKey = key;
+      sortDir = key === 'score' ? -1 : 1;
+    }
+    render();
+  });
+  th.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      th.click();
+    }
+  });
+});
+
+document.getElementById('mobileSortKey').addEventListener('change', (event) => {
+  mobileSortUsed = true;
+  sortKey = event.target.value;
+  sortDir = sortKey === 'score' ? -1 : 1;
+  render();
+});
+document.getElementById('mobileSortDir').addEventListener('click', () => {
+  mobileSortUsed = true;
+  sortDir *= -1;
+  render();
+});
+
+let lightboxGallery = [];
+let lightboxIndex = 0;
+function renderLightboxImage() {
+  const photo = lightboxGallery[lightboxIndex];
+  const image = document.getElementById('lightboxImage');
+  image.src = photo.src;
+  image.alt = photo.label;
+  image.title = lightboxGallery.length > 1 ? 'Swipe or use arrow keys to change photo; click to close' : 'Click to close';
+  document.getElementById('lightboxLabel').textContent = photo.label;
+}
+function openLightbox(src, label) {
+  const bike = bikes.find((b) => b.photos && (b.photos.folded === src || b.photos.unfolded === src));
+  lightboxGallery = [];
+  if (bike) {
+    if (bike.photos.folded) lightboxGallery.push({ src: bike.photos.folded, label: 'Folded' });
+    if (bike.photos.unfolded) lightboxGallery.push({ src: bike.photos.unfolded, label: 'Unfolded' });
+  }
+  if (!lightboxGallery.length) lightboxGallery = [{ src: src, label: label }];
+  lightboxIndex = Math.max(0, lightboxGallery.findIndex((photo) => photo.src === src));
+  renderLightboxImage();
+  document.getElementById('lightbox').hidden = false;
+  document.getElementById('lightboxClose').focus();
+}
+function stepLightbox(direction) {
+  if (lightboxGallery.length < 2) return;
+  lightboxIndex = (lightboxIndex + direction + lightboxGallery.length) % lightboxGallery.length;
+  renderLightboxImage();
+}
+function closeLightbox() {
+  document.getElementById('lightbox').hidden = true;
+  document.getElementById('lightboxImage').removeAttribute('src');
+}
+document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+const lightboxImage = document.getElementById('lightboxImage');
+lightboxImage.style.touchAction = 'none';
+let lightboxTouchStartX = 0;
+let lightboxTouchStartY = 0;
+let lightboxSwiped = false;
+lightboxImage.addEventListener('touchstart', (event) => {
+  lightboxTouchStartX = event.changedTouches[0].clientX;
+  lightboxTouchStartY = event.changedTouches[0].clientY;
+  lightboxSwiped = false;
+}, { passive: true });
+lightboxImage.addEventListener('touchend', (event) => {
+  const dx = event.changedTouches[0].clientX - lightboxTouchStartX;
+  const dy = event.changedTouches[0].clientY - lightboxTouchStartY;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+    lightboxSwiped = true;
+    stepLightbox(dx < 0 ? 1 : -1);
+    setTimeout(() => { lightboxSwiped = false; }, 350);
+  }
+}, { passive: true });
+lightboxImage.addEventListener('click', (event) => {
+  if (lightboxSwiped) {
+    event.preventDefault();
+    event.stopPropagation();
+    lightboxSwiped = false;
+    return;
+  }
+  closeLightbox();
+});
+document.getElementById('lightboxImage').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    closeLightbox();
+  } else if (event.key === 'ArrowLeft') {
+    event.preventDefault();
+    stepLightbox(-1);
+  } else if (event.key === 'ArrowRight') {
+    event.preventDefault();
+    stepLightbox(1);
+  }
+});
+document.getElementById('lightbox').addEventListener('click', (event) => {
+  if (event.target === document.getElementById('lightbox')) closeLightbox();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closeLightbox();
+});
+document.querySelectorAll('#bikeRows, #mobileCards').forEach((container) => {
+  container.addEventListener('click', (event) => {
+    const trigger = event.target.closest('.lightbox-trigger');
+    if (trigger) {
+      openLightbox(trigger.dataset.src, trigger.dataset.label);
+      return;
+    }
+  });
+  container.addEventListener('keydown', (event) => {
+    if ((event.key === 'Enter' || event.key === ' ') && event.target.classList.contains('lightbox-trigger')) {
+      event.preventDefault();
+      openLightbox(event.target.dataset.src, event.target.dataset.label);
+    }
+  });
+});
+document.querySelectorAll('.filter-group input, .filter-group select').forEach((el) => {
+  el.addEventListener('change', render);
+});
+document.getElementById('resetFilters').addEventListener('click', () => {
+  document.querySelectorAll('.filter-group input[type="checkbox"]').forEach((el) => { el.checked = true; });
+  document.getElementById('weightFilter').value = '0';
+  render();
+});
+render();
+</script>
+</body>
+</html>
