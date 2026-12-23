@@ -291,6 +291,7 @@ tbody tr:nth-child(even) { background: #fafbfc; }
       <li><strong>Prices</strong> are USD. A leading ~ means an approximate FX conversion; no US price was found.</li>
       <li><strong>Photos</strong> are manufacturer or reseller images where available. Click a photo to open a larger view. TBC means no verified image.</li>
       <li><strong>Conflicts</strong>: Some specifications remain TBC where manufacturer and dealer sources conflict. See the Notes column for row-specific caveats.</li>
+      <li><strong>Fit</strong>: values follow the unit toggle, so the column does not mix centimeters and inches.</li>
       <li><strong>Filters</strong>: Use the Filters panel above the table to include or exclude wheel sizes, weight, suspension, fit, and shipping. Reset restores all bikes.</li>
     </ul>
   </section>
@@ -360,7 +361,9 @@ const bikes = [
         "volume": "101.9 L",
         "weight": "8.0 kg"
       }
-    }
+    },
+    "fitImperial": "TBC",
+    "fitMetric": "TBC"
   },
   {
     "name": "Aceoffix R1",
@@ -414,7 +417,9 @@ const bikes = [
         "volume": "TBC",
         "weight": "8.2 kg"
       }
-    }
+    },
+    "fitImperial": "4'11\" to 6'7\"",
+    "fitMetric": "150-200 cm"
   },
   {
     "name": "VELLO Rocky Titanium",
@@ -471,7 +476,9 @@ const bikes = [
         "volume": "130.6 L",
         "weight": "10.9 kg"
       }
-    }
+    },
+    "fitImperial": "4'11\" to 6'5\"",
+    "fitMetric": "150-195 cm"
   },
   {
     "name": "VELLO Alfine Titanium",
@@ -528,7 +535,9 @@ const bikes = [
         "volume": "130.6 L",
         "weight": "11.8 kg"
       }
-    }
+    },
+    "fitImperial": "TBC",
+    "fitMetric": "TBC"
   },
   {
     "name": "Lidrop H6",
@@ -585,7 +594,9 @@ const bikes = [
         "volume": "92.0 L",
         "weight": "7.9 kg"
       }
-    }
+    },
+    "fitImperial": "4'7\" to 6'3\"",
+    "fitMetric": "140-190 cm"
   },
   {
     "name": "Aceoffix D10",
@@ -642,7 +653,9 @@ const bikes = [
         "volume": "136.8 L",
         "weight": "8.5 kg"
       }
-    }
+    },
+    "fitImperial": "4'7\" to 6'1\"",
+    "fitMetric": "140-185 cm"
   },
   {
     "name": "BEKY Skyline Adventure 18\"",
@@ -699,7 +712,9 @@ const bikes = [
         "volume": "161.6 L",
         "weight": "10.7 kg"
       }
-    }
+    },
+    "fitImperial": "4'7\" to 6'5\"",
+    "fitMetric": "140-195 cm"
   },
   {
     "name": "KABON Model S",
@@ -756,7 +771,9 @@ const bikes = [
         "volume": "183.2 L",
         "weight": "9.4 kg"
       }
-    }
+    },
+    "fitImperial": "4'9\" to 6'1\"",
+    "fitMetric": "145-185 cm"
   },
   {
     "name": "Bike Friday Diamond Llama",
@@ -813,7 +830,9 @@ const bikes = [
         "volume": "151.0 L",
         "weight": "11.6 kg"
       }
-    }
+    },
+    "fitImperial": "up to 6'6\"",
+    "fitMetric": "up to 198 cm"
   },
   {
     "name": "Dahon Lunden D7",
@@ -870,7 +889,9 @@ const bikes = [
         "volume": "154.9 L",
         "weight": "12.2 kg"
       }
-    }
+    },
+    "fitImperial": "4'9\" to 6'3\"",
+    "fitMetric": "145-190 cm"
   },
   {
     "name": "Birdy City",
@@ -927,7 +948,9 @@ const bikes = [
         "volume": "168.6 L",
         "weight": "10.9 kg"
       }
-    }
+    },
+    "fitImperial": "TBC",
+    "fitMetric": "TBC"
   },
   {
     "name": "ZiZZO Liberte Plus",
@@ -984,7 +1007,9 @@ const bikes = [
         "volume": "192.0 L",
         "weight": "11.8 kg"
       }
-    }
+    },
+    "fitImperial": "4'8\" to 6'3\"",
+    "fitMetric": "142-191 cm"
   },
   {
     "name": "Dahon Mu EX",
@@ -1041,7 +1066,9 @@ const bikes = [
         "volume": "206.2 L",
         "weight": "12.2 kg"
       }
-    }
+    },
+    "fitImperial": "4'9\" to 6'3\"",
+    "fitMetric": "145-190 cm"
   },
   {
     "name": "iruka C",
@@ -1095,7 +1122,9 @@ const bikes = [
         "volume": "131.0 L",
         "weight": "12.1 kg"
       }
-    }
+    },
+    "fitImperial": "TBC",
+    "fitMetric": "TBC"
   },
   {
     "name": "Tetra",
@@ -1149,7 +1178,9 @@ const bikes = [
         "volume": "181.0 L",
         "weight": "13.0 kg"
       }
-    }
+    },
+    "fitImperial": "5'1\" to 6'6\"",
+    "fitMetric": "155-198 cm"
   },
   {
     "name": "Java Neo 3 20\" 406AL",
@@ -1206,7 +1237,9 @@ const bikes = [
         "volume": "151.8 L",
         "weight": "10.4 kg"
       }
-    }
+    },
+    "fitImperial": "4'5\" to 6'1\"",
+    "fitMetric": "135-185 cm"
   },
   {
     "name": "Java NEO 406CB 12S",
@@ -1263,7 +1296,9 @@ const bikes = [
         "volume": "151.8 L",
         "weight": "8.5 kg"
       }
-    }
+    },
+    "fitImperial": "4'5\" to 6'1\"",
+    "fitMetric": "135-185 cm"
   },
   {
     "name": "Volck Zeolite",
@@ -1320,7 +1355,9 @@ const bikes = [
         "volume": "204.8 L",
         "weight": "10.0 kg"
       }
-    }
+    },
+    "fitImperial": "TBC",
+    "fitMetric": "TBC"
   },
   {
     "name": "Birdy UD20 Special Silver",
@@ -1377,7 +1414,9 @@ const bikes = [
         "volume": "168.6 L",
         "weight": "11.0 kg"
       }
-    }
+    },
+    "fitImperial": "4'9\" to 6'1\"",
+    "fitMetric": "145-185 cm"
   },
   {
     "name": "Funxtron F-16 Performance",
@@ -1434,7 +1473,9 @@ const bikes = [
         "volume": "116.3 L",
         "weight": "9.7 kg"
       }
-    }
+    },
+    "fitImperial": "4'5\" to 6'1\"",
+    "fitMetric": "135-185 cm"
   },
   {
     "name": "Java Neo 3 16\" 349 (Liaoge Sora 9s)",
@@ -1488,7 +1529,9 @@ const bikes = [
         "volume": "TBC",
         "weight": "TBC"
       }
-    }
+    },
+    "fitImperial": "TBC",
+    "fitMetric": "TBC"
   }
 ];
 let unit = 'imperial';
@@ -1546,7 +1589,7 @@ function rowHtml(bike) {
     '<td>' + esc(bike.brakes) + '</td>' +
     '<td>' + esc(bike.suspension) + '</td>' +
     '<td>' + esc(bike.frame) + '</td>' +
-    '<td>' + esc(bike.fit) + '</td>' +
+    '<td>' + esc(unit === 'imperial' ? bike.fitImperial : bike.fitMetric) + '</td>' +
     '<td><span class="shipping-' + bike.shipping.cls + '">' + esc(bike.shipping.label) + '</span></td>' +
     '<td>' + recommendation + prosNote + consNote + '</td>' +
     '<td>' + priceCell(bike) + '</td>' +
@@ -1575,7 +1618,7 @@ function cardHtml(bike) {
       '<div><dt>Brakes</dt><dd>' + esc(bike.brakes) + '</dd></div>' +
       '<div><dt>Suspension</dt><dd>' + esc(bike.suspension) + '</dd></div>' +
       '<div><dt>Frame</dt><dd>' + esc(bike.frame) + '</dd></div>' +
-      '<div><dt>Fit</dt><dd>' + esc(bike.fit) + '</dd></div>' +
+      '<div><dt>Fit</dt><dd>' + esc(unit === 'imperial' ? bike.fitImperial : bike.fitMetric) + '</dd></div>' +
       '<div><dt>US Shipping</dt><dd><span class="shipping-' + bike.shipping.cls + '">' + esc(bike.shipping.label) + '</span></dd></div>' +
     '</dl>' +
   '</article>';
