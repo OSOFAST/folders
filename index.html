@@ -1716,28 +1716,32 @@ function matchesFilters(bike, filters) {
   return true;
 }
 
-const sortOptions = [
-  { key: 'score', label: 'Score' },
-  { key: 'name', label: 'Bike' },
+const mobileSortOptions = [
   { key: 'weightLb', label: 'Weight' },
-  { key: 'volume', label: 'Folded' },
-  { key: 'wheelIn', label: 'Wheels' },
+  { key: 'volume', label: 'Volume' },
   { key: 'gears', label: 'Gears' },
-  { key: 'brakes', label: 'Brakes' },
-  { key: 'suspension', label: 'Suspension' },
-  { key: 'frame', label: 'Frame' },
-  { key: 'fitRank', label: 'Fit' },
-  { key: 'shippingRank', label: 'US Shipping' },
   { key: 'price', label: 'Price' }
 ];
 const mobileSortKey = document.getElementById('mobileSortKey');
-sortOptions.forEach((option) => {
+mobileSortOptions.forEach((option) => {
   const element = document.createElement('option');
   element.value = option.key;
   element.textContent = option.label;
   mobileSortKey.appendChild(element);
 });
+function ensureMobileSort() {
+  if (window.innerWidth <= 900 && !mobileSortOptions.some((option) => option.key === sortKey)) {
+    sortKey = 'weightLb';
+    sortDir = 1;
+  }
+}
+ensureMobileSort();
 mobileSortKey.value = sortKey;
+window.addEventListener('resize', () => {
+  const previousKey = sortKey;
+  ensureMobileSort();
+  if (previousKey !== sortKey) render();
+});
 
 function render() {
   const filters = getFilters();
@@ -1782,7 +1786,7 @@ document.querySelectorAll('th[data-key]').forEach((th) => {
 
 document.getElementById('mobileSortKey').addEventListener('change', (event) => {
   sortKey = event.target.value;
-  sortDir = sortKey === 'score' ? -1 : 1;
+  sortDir = 1;
   render();
 });
 document.getElementById('mobileSortDir').addEventListener('click', () => {
