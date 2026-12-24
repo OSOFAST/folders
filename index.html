@@ -327,7 +327,7 @@ tbody tr:nth-child(even) { background: #fafbfc; }
     <table id="bikeTable">
       <thead>
         <tr class="column-row">
-          <th data-key="score" tabindex="0" title="Main score weights compactness, lightness, price value, weight cost efficiency, folded-volume cost efficiency, and fit. Adjusted score adds the labeled discretionary bonus and is sortable. * marks a provisional score where key specs or bonus inputs are incomplete.">Score</th>
+          <th data-key="score" tabindex="0" title="Balanced main score: compactness 25%, lightness 25%, fit 20%, cost efficiency 20%, price value 10%. Price and efficiency use logarithmic normalization. Adjusted score adds the labeled bonus, capped at 10, and is sortable. Complete bikes rank before partial bikes; * marks provisional or partial scores.">Score</th>
           <th data-key="name" tabindex="0">Bike</th>
           <th>Photos</th>
           <th data-key="weightLb" tabindex="0">Weight</th>
@@ -354,8 +354,9 @@ tbody tr:nth-child(even) { background: #fafbfc; }
       <li><strong>US Shipping Likelihood</strong>: Easy = confirmed US path; Possible = US path exists but variant, stock, or custom build is unresolved; Unconfirmed = US delivery was not confirmed, was refused, or no shipping information was found.</li>
       <li><strong>Brakes</strong>: Disc means mechanical disc unless a source says hydraulic; Hydraulic disc is explicit; Semi-hydraulic disc is listed for Birdy UD20; V-brake and Caliper are rim brakes; TBC means unverified.</li>
       <li><strong>Suspension</strong>: Front, Rear, Both, or None. None means no suspension is listed in the sources checked; TBC means unresolved or conflicting.</li>
-      <li><strong>Score</strong>: Main score weights compactness 20%, lightness 20%, price value 20%, weight cost efficiency 15%, folded-volume cost efficiency 15%, and fit 10%. Cost efficiency uses USD per pound and USD per liter, with lower better. Weight efficiency clamps $50/lb to 1.0 and $150/lb to 0; volume efficiency clamps $5/L to 1.0 and $25/L to 0. Missing specs are renormalized or marked provisional.</li>
-      <li><strong>Adjusted score</strong> = main score + discretionary bonus. Bonus: +0.10 for electric shifter, hydraulic discs, full suspension, or full carbon frame; +0.05 for semi-hydraulic discs, front/rear suspension only, or carbon fork/partial carbon elements. Each bike's calculation and bonus reasons appear in Notes.</li>
+      <li><strong>Score</strong>: Main score weights compactness 25%, lightness 25%, fit 20%, cost efficiency 20%, and price value 10%. Cost efficiency is the average of weight cost efficiency and folded-volume cost efficiency. Price value uses a logarithmic scale from $600 to $4,500; weight efficiency uses $30/lb to $200/lb; volume efficiency uses $3/L to $40/L, with lower better. Compactness clamps 120-210 L and lightness clamps 18-30 lb. Fit ranks: fits with room 1.0, at limit 0.7, unverified 0.5, no fit 0.0.</li>
+      <li><strong>Confidence</strong>: A ranked main score requires folded volume, weight, and price. Bikes missing any of these show a partial score or n/r and sort below complete bikes. Approximate prices, conflicting specs, and TBC bonus inputs are marked provisional with an asterisk.</li>
+      <li><strong>Adjusted score</strong> = main score + discretionary bonus, capped at 10. Bonus: +0.10 for electric shifter, hydraulic discs, full suspension, or full carbon frame; +0.05 for semi-hydraulic discs, front/rear suspension only, or carbon fork/partial carbon elements. Each bike's calculation and bonus reasons appear in Notes.</li>
       <li><strong>Sort ties</strong> break by score descending, then smaller folded volume, then lower price, then name. Missing values sort last.</li>
       <li><strong>Prices</strong> are USD. A leading ~ means an approximate FX conversion; no US price was found.</li>
       <li><strong>Photos</strong> are user-supplied or manufacturer/reseller images where available. Click a photo to open a larger view; swipe or use arrow keys to switch between folded and unfolded. TBC means no verified image.</li>
@@ -390,7 +391,7 @@ const bikes = [
     "frame": "Series-6 aluminum alloy",
     "fit": "145-190 cm",
     "fitRank": 3,
-    "score": 6.5,
+    "score": 7.0,
     "status": {
       "label": "Sold out at aezoom",
       "cls": "low"
@@ -431,9 +432,11 @@ const bikes = [
         "weight": "9.5 kg"
       }
     },
-    "mainScore": 6.5,
+    "mainScore": 7.0,
     "bonus": 0.0,
-    "scoreNote": "Main 6.5 + bonus 0.00 = final 6.5 (no discretionary bonus). Provisional.",
+    "ranked": true,
+    "partial": false,
+    "scoreNote": "Main 7.0 + bonus 0.00 = final 7.0 (no discretionary bonus). Provisional.",
     "fitImperial": "4'9\" to 6'3\"",
     "fitMetric": "145-190 cm"
   },
@@ -452,7 +455,7 @@ const bikes = [
     "frame": "Aluminum folding frame",
     "fit": "137-193 cm",
     "fitRank": 3,
-    "score": 6.8,
+    "score": 6.1,
     "status": {
       "label": "Active",
       "cls": "active"
@@ -493,9 +496,11 @@ const bikes = [
         "weight": "13.6 kg"
       }
     },
-    "mainScore": 6.7,
+    "mainScore": 6.0,
     "bonus": 0.1,
-    "scoreNote": "Main 6.7 + bonus 0.10 = final 6.8 (hydraulic discs).",
+    "ranked": true,
+    "partial": false,
+    "scoreNote": "Main 6.0 + bonus 0.10 = final 6.1 (hydraulic discs).",
     "fitImperial": "4'6\" to 6'4\"",
     "fitMetric": "137-193 cm"
   },
@@ -514,7 +519,7 @@ const bikes = [
     "frame": "6069 aluminum / carbon fork",
     "fit": "TBC",
     "fitRank": 1,
-    "score": 7.7,
+    "score": 7.5,
     "status": {
       "label": "Cut: 16\" wheels",
       "cls": "cut"
@@ -555,9 +560,11 @@ const bikes = [
         "weight": "8.0 kg"
       }
     },
-    "mainScore": 7.6,
+    "mainScore": 7.4,
     "bonus": 0.1,
-    "scoreNote": "Main 7.6 + bonus 0.10 = final 7.7 (rear suspension, carbon fork or partial carbon elements). Provisional.",
+    "ranked": true,
+    "partial": false,
+    "scoreNote": "Main 7.4 + bonus 0.10 = final 7.5 (rear suspension, carbon fork or partial carbon elements). Provisional.",
     "fitImperial": "TBC",
     "fitMetric": "TBC"
   },
@@ -573,7 +580,7 @@ const bikes = [
     "frame": "7071 aluminum / carbon bar",
     "fit": "150-200 cm",
     "fitRank": 3,
-    "score": 7.75,
+    "score": 9.15,
     "status": {
       "label": "Cut: 16\" wheels",
       "cls": "cut"
@@ -614,9 +621,11 @@ const bikes = [
         "weight": "8.2 kg"
       }
     },
-    "mainScore": 7.7,
+    "mainScore": 9.1,
     "bonus": 0.05,
-    "scoreNote": "Main 7.7 + bonus 0.05 = final 7.75 (carbon fork or partial carbon elements). Provisional.",
+    "ranked": false,
+    "partial": true,
+    "scoreNote": "Main 9.1 + bonus 0.05 = final 9.15 (carbon fork or partial carbon elements). Partial score: missing folded volume; ranked below complete bikes. Provisional.",
     "fitImperial": "4'11\" to 6'7\"",
     "fitMetric": "150-200 cm"
   },
@@ -635,7 +644,7 @@ const bikes = [
     "frame": "Titanium / steel",
     "fit": "150-195 cm",
     "fitRank": 3,
-    "score": 4.25,
+    "score": 6.15,
     "status": {
       "label": "Active",
       "cls": "active"
@@ -676,9 +685,11 @@ const bikes = [
         "weight": "10.9 kg"
       }
     },
-    "mainScore": 4.1,
+    "mainScore": 6.0,
     "bonus": 0.15,
-    "scoreNote": "Main 4.1 + bonus 0.15 = final 4.25 (hydraulic discs, rear suspension).",
+    "ranked": true,
+    "partial": false,
+    "scoreNote": "Main 6.0 + bonus 0.15 = final 6.15 (hydraulic discs, rear suspension).",
     "fitImperial": "4'11\" to 6'5\"",
     "fitMetric": "150-195 cm"
   },
@@ -697,7 +708,7 @@ const bikes = [
     "frame": "Titanium / steel",
     "fit": "TBC",
     "fitRank": 1,
-    "score": 3.15,
+    "score": 4.35,
     "status": {
       "label": "Cut: variant",
       "cls": "previous"
@@ -738,9 +749,11 @@ const bikes = [
         "weight": "11.8 kg"
       }
     },
-    "mainScore": 3.1,
+    "mainScore": 4.3,
     "bonus": 0.05,
-    "scoreNote": "Main 3.1 + bonus 0.05 = final 3.15 (rear suspension). Provisional.",
+    "ranked": true,
+    "partial": false,
+    "scoreNote": "Main 4.3 + bonus 0.05 = final 4.35 (rear suspension). Provisional.",
     "fitImperial": "TBC",
     "fitMetric": "TBC"
   },
@@ -759,7 +772,7 @@ const bikes = [
     "frame": "Full carbon",
     "fit": "140-190 cm",
     "fitRank": 2,
-    "score": 6.3,
+    "score": 7.4,
     "status": {
       "label": "Cut: 16\" wheels",
       "cls": "cut"
@@ -800,9 +813,11 @@ const bikes = [
         "weight": "7.9 kg"
       }
     },
-    "mainScore": 6.2,
+    "mainScore": 7.3,
     "bonus": 0.1,
-    "scoreNote": "Main 6.2 + bonus 0.10 = final 6.3 (full carbon frame). Provisional.",
+    "ranked": true,
+    "partial": false,
+    "scoreNote": "Main 7.3 + bonus 0.10 = final 7.4 (full carbon frame). Provisional.",
     "fitImperial": "4'7\" to 6'3\"",
     "fitMetric": "140-190 cm"
   },
@@ -821,7 +836,7 @@ const bikes = [
     "frame": "Aluminum / carbon fork",
     "fit": "140-185 cm",
     "fitRank": 2,
-    "score": 7.85,
+    "score": 7.55,
     "status": {
       "label": "Active",
       "cls": "active"
@@ -862,9 +877,11 @@ const bikes = [
         "weight": "8.5 kg"
       }
     },
-    "mainScore": 7.7,
+    "mainScore": 7.4,
     "bonus": 0.15,
-    "scoreNote": "Main 7.7 + bonus 0.15 = final 7.85 (hydraulic discs, carbon fork or partial carbon elements). Provisional.",
+    "ranked": true,
+    "partial": false,
+    "scoreNote": "Main 7.4 + bonus 0.15 = final 7.55 (hydraulic discs, carbon fork or partial carbon elements). Provisional.",
     "fitImperial": "4'7\" to 6'1\"",
     "fitMetric": "140-185 cm"
   },
@@ -883,7 +900,7 @@ const bikes = [
     "frame": "4130 steel / carbon fork",
     "fit": "140-195 cm",
     "fitRank": 3,
-    "score": 7.55,
+    "score": 6.95,
     "status": {
       "label": "Active",
       "cls": "active"
@@ -924,9 +941,11 @@ const bikes = [
         "weight": "10.7 kg"
       }
     },
-    "mainScore": 7.5,
+    "mainScore": 6.9,
     "bonus": 0.05,
-    "scoreNote": "Main 7.5 + bonus 0.05 = final 7.55 (carbon fork or partial carbon elements).",
+    "ranked": true,
+    "partial": false,
+    "scoreNote": "Main 6.9 + bonus 0.05 = final 6.95 (carbon fork or partial carbon elements).",
     "fitImperial": "4'7\" to 6'5\"",
     "fitMetric": "140-195 cm"
   },
@@ -945,7 +964,7 @@ const bikes = [
     "frame": "T800 carbon frame + fork",
     "fit": "145-185 cm",
     "fitRank": 2,
-    "score": 7.1,
+    "score": 6.2,
     "status": {
       "label": "Active",
       "cls": "conflict"
@@ -986,9 +1005,11 @@ const bikes = [
         "weight": "9.4 kg"
       }
     },
-    "mainScore": 6.9,
+    "mainScore": 6.0,
     "bonus": 0.2,
-    "scoreNote": "Main 6.9 + bonus 0.20 = final 7.1 (hydraulic discs, full carbon frame).",
+    "ranked": true,
+    "partial": false,
+    "scoreNote": "Main 6.0 + bonus 0.20 = final 6.2 (hydraulic discs, full carbon frame).",
     "fitImperial": "4'9\" to 6'1\"",
     "fitMetric": "145-185 cm"
   },
@@ -1007,7 +1028,7 @@ const bikes = [
     "frame": "Steel expedition frame",
     "fit": "up to 6'6\"",
     "fitRank": 3,
-    "score": 4.6,
+    "score": 5.6,
     "status": {
       "label": "Active",
       "cls": "active"
@@ -1048,9 +1069,11 @@ const bikes = [
         "weight": "11.6 kg"
       }
     },
-    "mainScore": 4.6,
+    "mainScore": 5.6,
     "bonus": 0.0,
-    "scoreNote": "Main 4.6 + bonus 0.00 = final 4.6 (no discretionary bonus).",
+    "ranked": true,
+    "partial": false,
+    "scoreNote": "Main 5.6 + bonus 0.00 = final 5.6 (no discretionary bonus).",
     "fitImperial": "up to 6'6\"",
     "fitMetric": "up to 198 cm"
   },
@@ -1069,7 +1092,7 @@ const bikes = [
     "frame": "CR-MO",
     "fit": "145-190 cm",
     "fitRank": 3,
-    "score": 6.6,
+    "score": 6.0,
     "status": {
       "label": "Cut: 16\" wheels",
       "cls": "cut"
@@ -1110,9 +1133,11 @@ const bikes = [
         "weight": "12.2 kg"
       }
     },
-    "mainScore": 6.6,
+    "mainScore": 6.0,
     "bonus": 0.0,
-    "scoreNote": "Main 6.6 + bonus 0.00 = final 6.6 (no discretionary bonus).",
+    "ranked": true,
+    "partial": false,
+    "scoreNote": "Main 6.0 + bonus 0.00 = final 6.0 (no discretionary bonus).",
     "fitImperial": "4'9\" to 6'3\"",
     "fitMetric": "145-190 cm"
   },
@@ -1131,7 +1156,7 @@ const bikes = [
     "frame": "Aluminum / Birdy folding fork",
     "fit": "TBC",
     "fitRank": 2,
-    "score": 4.7,
+    "score": 5.0,
     "status": {
       "label": "Cut: not shortlisted",
       "cls": "previous"
@@ -1172,9 +1197,11 @@ const bikes = [
         "weight": "10.9 kg"
       }
     },
-    "mainScore": 4.6,
+    "mainScore": 4.9,
     "bonus": 0.1,
-    "scoreNote": "Main 4.6 + bonus 0.10 = final 4.7 (full suspension). Provisional.",
+    "ranked": true,
+    "partial": false,
+    "scoreNote": "Main 4.9 + bonus 0.10 = final 5.0 (full suspension). Provisional.",
     "fitImperial": "TBC",
     "fitMetric": "TBC"
   },
@@ -1193,7 +1220,7 @@ const bikes = [
     "frame": "LX 6066 aluminum",
     "fit": "4'8\" to 6'3\"",
     "fitRank": 3,
-    "score": 6.9,
+    "score": 6.1,
     "status": {
       "label": "Active",
       "cls": "active"
@@ -1234,9 +1261,11 @@ const bikes = [
         "weight": "11.8 kg"
       }
     },
-    "mainScore": 6.9,
+    "mainScore": 6.1,
     "bonus": 0.0,
-    "scoreNote": "Main 6.9 + bonus 0.00 = final 6.9 (no discretionary bonus).",
+    "ranked": true,
+    "partial": false,
+    "scoreNote": "Main 6.1 + bonus 0.00 = final 6.1 (no discretionary bonus).",
     "fitImperial": "4'8\" to 6'3\"",
     "fitMetric": "142-191 cm"
   },
@@ -1255,7 +1284,7 @@ const bikes = [
     "frame": "Aluminum",
     "fit": "145-190 cm",
     "fitRank": 3,
-    "score": 5.9,
+    "score": 4.9,
     "status": {
       "label": "Cut: volume",
       "cls": "cut"
@@ -1296,9 +1325,11 @@ const bikes = [
         "weight": "12.2 kg"
       }
     },
-    "mainScore": 5.8,
+    "mainScore": 4.8,
     "bonus": 0.1,
-    "scoreNote": "Main 5.8 + bonus 0.10 = final 5.9 (hydraulic discs).",
+    "ranked": true,
+    "partial": false,
+    "scoreNote": "Main 4.8 + bonus 0.10 = final 4.9 (hydraulic discs).",
     "fitImperial": "4'9\" to 6'3\"",
     "fitMetric": "145-190 cm"
   },
@@ -1314,7 +1345,7 @@ const bikes = [
     "frame": "Single-arm left fork / aluminum",
     "fit": "TBC",
     "fitRank": 0,
-    "score": 6.05,
+    "score": 4.55,
     "status": {
       "label": "Cut: fit",
       "cls": "cut"
@@ -1355,9 +1386,11 @@ const bikes = [
         "weight": "12.1 kg"
       }
     },
-    "mainScore": 6.0,
+    "mainScore": 4.5,
     "bonus": 0.05,
-    "scoreNote": "Main 6.0 + bonus 0.05 = final 6.05 (rear suspension). Provisional.",
+    "ranked": true,
+    "partial": false,
+    "scoreNote": "Main 4.5 + bonus 0.05 = final 4.55 (rear suspension). No fit for 185 cm; fit component is zero. Provisional.",
     "fitImperial": "TBC",
     "fitMetric": "TBC"
   },
@@ -1373,7 +1406,7 @@ const bikes = [
     "frame": "Chrome-moly space frame / aluminum bars",
     "fit": "155-198 cm",
     "fitRank": 3,
-    "score": 2.35,
+    "score": 3.65,
     "status": {
       "label": "Cut: volume",
       "cls": "cut"
@@ -1414,9 +1447,11 @@ const bikes = [
         "weight": "13.0 kg"
       }
     },
-    "mainScore": 2.3,
+    "mainScore": 3.6,
     "bonus": 0.05,
-    "scoreNote": "Main 2.3 + bonus 0.05 = final 2.35 (rear suspension). Provisional.",
+    "ranked": true,
+    "partial": false,
+    "scoreNote": "Main 3.6 + bonus 0.05 = final 3.65 (rear suspension). Provisional.",
     "fitImperial": "5'1\" to 6'6\"",
     "fitMetric": "155-198 cm"
   },
@@ -1435,7 +1470,7 @@ const bikes = [
     "frame": "Aluminum / carbon fork",
     "fit": "135-185 cm",
     "fitRank": 2,
-    "score": 8.4,
+    "score": 7.5,
     "status": {
       "label": "Active",
       "cls": "conflict"
@@ -1476,9 +1511,11 @@ const bikes = [
         "weight": "10.4 kg"
       }
     },
-    "mainScore": 8.2,
+    "mainScore": 7.3,
     "bonus": 0.2,
-    "scoreNote": "Main 8.2 + bonus 0.20 = final 8.4 (hydraulic discs, rear suspension, carbon fork or partial carbon elements). Provisional.",
+    "ranked": true,
+    "partial": false,
+    "scoreNote": "Main 7.3 + bonus 0.20 = final 7.5 (hydraulic discs, rear suspension, carbon fork or partial carbon elements). Provisional.",
     "fitImperial": "4'5\" to 6'1\"",
     "fitMetric": "135-185 cm"
   },
@@ -1497,7 +1534,7 @@ const bikes = [
     "frame": "Carbon frame + fork",
     "fit": "135-185 cm",
     "fitRank": 2,
-    "score": 7.85,
+    "score": 7.35,
     "status": {
       "label": "Pre-order; CA blocked",
       "cls": "conflict"
@@ -1538,9 +1575,11 @@ const bikes = [
         "weight": "8.5 kg"
       }
     },
-    "mainScore": 7.5,
+    "mainScore": 7.0,
     "bonus": 0.35,
-    "scoreNote": "Main 7.5 + bonus 0.35 = final 7.85 (electric shifter, hydraulic discs, rear suspension, full carbon frame).",
+    "ranked": true,
+    "partial": false,
+    "scoreNote": "Main 7.0 + bonus 0.35 = final 7.35 (electric shifter, hydraulic discs, rear suspension, full carbon frame).",
     "fitImperial": "4'5\" to 6'1\"",
     "fitMetric": "135-185 cm"
   },
@@ -1559,7 +1598,7 @@ const bikes = [
     "frame": "Carbon frame + fork",
     "fit": "TBC",
     "fitRank": 1,
-    "score": 6.8,
+    "score": 5.2,
     "status": {
       "label": "Active",
       "cls": "conflict"
@@ -1600,9 +1639,11 @@ const bikes = [
         "weight": "10.0 kg"
       }
     },
-    "mainScore": 6.6,
+    "mainScore": 5.0,
     "bonus": 0.2,
-    "scoreNote": "Main 6.6 + bonus 0.20 = final 6.8 (hydraulic discs, full carbon frame). Provisional.",
+    "ranked": true,
+    "partial": false,
+    "scoreNote": "Main 5.0 + bonus 0.20 = final 5.2 (hydraulic discs, full carbon frame). Provisional.",
     "fitImperial": "TBC",
     "fitMetric": "TBC"
   },
@@ -1621,7 +1662,7 @@ const bikes = [
     "frame": "Aluminum 7005 / U Design suspension fork",
     "fit": "145-185 cm",
     "fitRank": 2,
-    "score": 3.25,
+    "score": 4.45,
     "status": {
       "label": "Conflict: wheel size",
       "cls": "conflict"
@@ -1662,9 +1703,11 @@ const bikes = [
         "weight": "11.0 kg"
       }
     },
-    "mainScore": 3.1,
+    "mainScore": 4.3,
     "bonus": 0.15,
-    "scoreNote": "Main 3.1 + bonus 0.15 = final 3.25 (semi-hydraulic discs, full suspension). Provisional.",
+    "ranked": true,
+    "partial": false,
+    "scoreNote": "Main 4.3 + bonus 0.15 = final 4.45 (semi-hydraulic discs, full suspension). Provisional.",
     "fitImperial": "4'9\" to 6'1\"",
     "fitMetric": "145-185 cm"
   },
@@ -1683,7 +1726,7 @@ const bikes = [
     "frame": "T800 carbon rear fork / aluminum frame",
     "fit": "135-185 cm",
     "fitRank": 1,
-    "score": 8.25,
+    "score": 7.35,
     "status": {
       "label": "Active; specs conflict",
       "cls": "conflict"
@@ -1724,9 +1767,11 @@ const bikes = [
         "weight": "9.7 kg"
       }
     },
-    "mainScore": 8.0,
+    "mainScore": 7.1,
     "bonus": 0.25,
-    "scoreNote": "Main 8.0 + bonus 0.25 = final 8.25 (hydraulic discs, full suspension, carbon fork or partial carbon elements). Provisional.",
+    "ranked": true,
+    "partial": false,
+    "scoreNote": "Main 7.1 + bonus 0.25 = final 7.35 (hydraulic discs, full suspension, carbon fork or partial carbon elements). Provisional.",
     "fitImperial": "4'5\" to 6'1\"",
     "fitMetric": "135-185 cm"
   },
@@ -1742,7 +1787,7 @@ const bikes = [
     "frame": "TBC",
     "fit": "TBC",
     "fitRank": 1,
-    "score": 4.0,
+    "score": null,
     "status": {
       "label": "Cut: 16\" wheels",
       "cls": "cut"
@@ -1783,9 +1828,11 @@ const bikes = [
         "weight": "TBC"
       }
     },
-    "mainScore": 4.0,
+    "mainScore": null,
     "bonus": 0.0,
-    "scoreNote": "Main 4.0 + bonus 0.00 = final 4.0 (no discretionary bonus). Provisional main score used because specs are incomplete.",
+    "ranked": false,
+    "partial": true,
+    "scoreNote": "Not ranked: insufficient specifications for a main score. Partial score: missing folded volume, weight, price; ranked below complete bikes.",
     "fitImperial": "TBC",
     "fitMetric": "TBC"
   }
@@ -1909,6 +1956,9 @@ function getSortValue(bike, key) {
 }
 
 function compare(a, b, key, dir) {
+  const aranked = a.ranked !== false;
+  const branked = b.ranked !== false;
+  if (aranked !== branked) return aranked ? -1 : 1;
   const av = getSortValue(a, key);
   const bv = getSortValue(b, key);
   const am = av === null || av === undefined;
